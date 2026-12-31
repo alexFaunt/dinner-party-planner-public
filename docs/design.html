@@ -292,7 +292,7 @@
     <li><strong>Judgement check</strong>, in two parts:
       <ul>
         <li><em>Code review.</em> A light pass. The reviewer is given the "Not built" table and told this is a prototype, so it looks for logic bugs and drift from our stated goals, not missing auth.</li>
-        <li><em>Consistency check.</em> A skill kept in this repo with its rules, because it names this repo's folders and it is part of the demo. Numbered, versioned rules, for example "1.1 names and wording match across docs, code and tests" and "2.1 the e2e tests cover what the docs claim". The committing agent starts a checker agent. The checker starts a second agent that applies the rules and tags each finding with the rule behind it. The checker then drops trivial and wrong findings and reports only what needs action. Findings use a fixed response schema.</li>
+        <li><em>Consistency check.</em> A skill kept in this repo with its rules, because it names this repo's folders and it is part of the demo. Numbered, versioned rules, for example "1.1 names and wording match across docs, code and tests" and "2.1 a test covers every behaviour the docs claim". The committing agent starts a checker agent. The checker starts a second agent that applies the rules and tags each finding with the rule behind it. The checker then drops trivial and wrong findings and reports only what needs action. Findings use a fixed response schema.</li>
       </ul>
     </li>
   </ul>
