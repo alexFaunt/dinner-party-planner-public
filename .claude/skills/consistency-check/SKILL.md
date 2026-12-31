@@ -19,7 +19,7 @@ You are the **checker**. You do not apply the rules yourself.
 
 ## Reader brief
 
-> Apply every rule in `.claude/skills/consistency-check/rules.md` to this repo. Read `README.md`, `AGENTS.md`, everything in `docs/` except `prompt-history.md`, and the code in `src/`, `e2e-tests/`, `scripts/`, `package.json` and `cloudflare.config.ts`. For each place a rule is broken, give one finding. Quote the exact lines as evidence. Do not report style. Do not report anything listed in the README's "Skipped for the prototype" table as missing. Reply with only JSON that fits `findings.schema.json`.
+> Apply every rule in `.claude/skills/consistency-check/rules.md` to this repo. Read `README.md`, `AGENTS.md`, everything in `docs/` except `prompt-history.md`, and the code in `src/`, `e2e-tests/`, `scripts/`, `package.json`, `cloudflare.config.ts` and `.github/workflows/check.yml`. For each place a rule is broken, give one finding. Quote the exact lines as evidence. Do not report style. Do not report anything listed in the README's "Skipped for the prototype" table as missing. Reply with only JSON that fits `findings.schema.json`.
 
 ## Findings format
 
