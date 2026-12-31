@@ -86,6 +86,28 @@
 </section>
 
 <section class="col">
+  <h2>What changed during the build</h2>
+  <p>The design below was approved before any code was written. The build kept Option B. These are the places where the code differs.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>The design said</th><th>What was built</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Wrangler and a <code>wrangler.jsonc</code> file for local dev and deploy.</td><td>The <code>cf</code> CLI and a <code>cloudflare.config.ts</code> file.</td><td>The current <code>@cloudflare/vite-plugin</code> no longer reads <code>wrangler.jsonc</code>.</td></tr>
+        <tr><td>Llama 3.3 or Gemma 4, picked after one real run each.</td><td>Llama 3.3.</td><td>On the same recipes Llama built a plan through the tools. Gemma 4 used its whole output limit and made no tool call.</td></tr>
+        <tr><td>The scheduling engine handles what happens while cooking, through its events.</td><td>The engine only works out planned times. Done times are saved beside the plan, and the model changes the plan through tools.</td><td>Plan changes should be the model's decision, made in chat where the cook can see them.</td></tr>
+        <tr><td>A meal tool that sets course times, guest arrival and kitchen areas, and an areas table.</td><td>The four areas (oven, hob, counter, fridge) are fixed in code. The plan tables are meal, courses, dishes and steps.</td><td>Every recipe tried fitted the four areas, and fewer choices meant fewer model mistakes.</td></tr>
+        <tr><td>Tools to add, change and remove steps.</td><td>Seven tools: <code>set_meal</code>, <code>add_steps</code>, <code>update_step</code>, <code>move_step</code>, <code>remove_steps</code>, <code>set_course_time</code>, <code>start_cooking</code>.</td><td>Small single-purpose tools were easier for the model to call correctly.</td></tr>
+        <tr><td>Each tool call is checked with zod and rejected if wrong.</td><td>Checks are forgiving. Lists and numbers sent as text are repaired, missing optional fields are filled in, and unknown links are dropped with a note. Fixed rules also choose which tools are offered in each round.</td><td>Llama 3.3 made these mistakes in most runs. A rejected call made it send the whole plan again, which used up the free allowance.</td></tr>
+        <tr><td>The Workers AI binding is always present.</td><td>The binding is left out when the replay model is used.</td><td>The binding needs a Cloudflare login even in local dev. Without it, tests and the replay mode need no account.</td></tr>
+        <tr><td>My estimate: a plan from three recipes costs about 1,500 neurons, and each later turn 140 to 400.</td><td>Measured: 879 neurons for the five dish sample plan, and 90 to 140 for each short model round.</td><td>The estimate was made before any real call.</td></tr>
+        <tr><td>The code tour shows the raw Workers AI calls under the AI SDK.</td><td>The code tour shows the AI SDK calls only.</td><td>No raw call is made anywhere in the code.</td></tr>
+        <tr><td>All saved model answers are recorded from the real model.</td><td>Each saved turn says where it came from. Some are real recordings and some are written by hand.</td><td>The free daily allowance ran out during recording.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="col">
   <h2>What I found that shapes every option</h2>
   <ol>
     <li><strong>The model cannot rewrite the whole plan each turn.</strong> I measured the existing 46-step plan: about 7,200 tokens. Llama 3.3 on Workers AI has a 24,000 token context window, and the free daily allowance pays for roughly 49,000 output tokens (my arithmetic from the price list). Rewriting the plan on every chat message would use the day's allowance in about seven messages. So in every option the model makes <em>small edits through tool calls</em> (add steps, change a step, move a course time), and sees a short summary of the plan (about 1,700 tokens for 46 steps), not the full data.</li>
@@ -188,7 +210,7 @@
         <tr><td>Small, readable repo</td><td>Largest. Socket protocol, streaming and reconnects are ours to write and test.</td><td class="win">Smallest. Nearly all our code is product code.</td><td>Middle. Simple pieces, but three places to follow one message through.</td></tr>
         <tr><td>Live chart updates while cooking</td><td>Yes, over the socket.</td><td class="win">Yes, built in.</td><td>Polling only. Feels slower at the moment it matters most.</td></tr>
         <tr><td>Uses Cloudflare the way Cloudflare suggests</td><td>Good, but re-builds what their SDK ships.</td><td class="win">Best. This is the pattern their docs lead with for chat apps.</td><td>Good use of Workflows, but it skips Durable Objects, which fit "one chat, one state" best.</td></tr>
-        <tr><td>What you learn about Workers AI</td><td class="win">Most. You see every raw request and response.</td><td>Good, through one layer (the AI SDK). The code tour will show the raw calls underneath.</td><td>Good. Raw calls, split across steps.</td></tr>
+        <tr><td>What you learn about Workers AI</td><td class="win">Most. You see every raw request and response.</td><td>Good, through one layer (the AI SDK). </td><td>Good. Raw calls, split across steps.</td></tr>
         <tr><td>Time to submit</td><td>Slowest.</td><td class="win">Fastest, with one risk (below).</td><td>Middle.</td></tr>
         <tr><td>Main risk</td><td>Bugs in hand-written streaming and reconnect code.</td><td>The SDK packages are new and changing. I will read their current docs as I build, not work from memory.</td><td>A chat edit during cooking has to wait for a whole Workflow run.</td></tr>
       </tbody>
@@ -217,7 +239,7 @@
         <tr><td>React 19, Vite, TypeScript, zod, Biome</td><td>Same stack as the existing repo, so the engine and timeline components copy across.</td><td>n/a</td></tr>
         <tr><td>Vitest + <code>@cloudflare/vitest-plugin</code></td><td>Unit tests that run inside the Workers runtime, including the Durable Object.</td><td>n/a</td></tr>
         <tr><td>Playwright</td><td>End-to-end tests against the local dev server, using recorded model answers.</td><td>n/a</td></tr>
-        <tr><td>Wrangler</td><td>Local dev and deploy.</td><td>n/a</td></tr>
+        <tr><td>The <code>cf</code> CLI</td><td>Local dev and deploy, with <code>cloudflare.config.ts</code>.</td><td>n/a</td></tr>
       </tbody>
     </table>
   </div>
@@ -230,7 +252,7 @@
     <li><strong>Opening questions.</strong> A new chat already shows three questions, with no model call: roughly when do you want to serve each course, when do guests start to arrive, and what are your recipes (pasted as text).</li>
     <li><strong>One clock.</strong> A single clock in the browser moves the "now" line, shows the time next to the Send button, and stamps every message. The chat loop puts that time in front of the model, so "I've only just put the beans on" means a known minute. The clock can be set by hand, so a reviewer can try cooking mode at any time of day.</li>
     <li><strong>The step under the "now" line opens up</strong> to show its full instructions. Which layout does this best is what the three UI options will test.</li>
-    <li><strong>"Done" and "need more time" go through the chat.</strong> The buttons post a message such as <code>[Remove turkey](step 12) done at 14:32</code>. The model updates the plan with the same tools it uses for any other edit. The engine's own event handling is not used for this. The rule for which presses call the model is at the bottom of this page.</li>
+    <li><strong>"Done" and "need more time" go through the chat.</strong> Each press calls the chat object, which saves a message such as <code>[Remove turkey](step 12) done at 14:32</code>. The model updates the plan with the same tools it uses for any other edit. The engine's own event handling is not used for this. The rule for which presses call the model is at the bottom of this page.</li>
   </ul>
 </section>
 
@@ -239,7 +261,7 @@
   <ul>
     <li>The account stays on Workers Free, so the hard ceiling is zero spend. Past 10,000 neurons a day, model calls fail until midnight UTC.</li>
     <li>Each turn is capped at a fixed number of tool rounds, so a confused model cannot loop.</li>
-    <li>No rate limiting and no per-chat cap. Both are on the skipped list.</li>
+    <li>No rate limiting and no per-chat cap. Both are in the README's "Not built" table.</li>
     <li>My estimate, to be measured in the first build task: building a plan from three recipes costs about 1,500 neurons on Llama 3.3, and each later chat turn 140 to 400.</li>
   </ul>
 </section>
@@ -258,9 +280,9 @@
   <h2>Repo shape</h2>
   <p>The repo's first job is the job application, so it must be quick to read and quick to run.</p>
   <ul>
-    <li><code>/src</code> code, with unit tests beside the files they test. <code>/docs</code> this design, the architecture diagram, the repo tour, the skipped list and the prompt history. <code>/e2e-tests</code> Playwright suites. <code>/scripts</code> dev scripts.</li>
+    <li><code>/src</code> code, with unit tests beside the files they test. <code>/docs</code> this design, the architecture diagram, the repo tour and the prompt history. <code>/e2e-tests</code> Playwright suites. <code>/scripts</code> dev scripts.</li>
     <li><strong>One command each:</strong> <code>npm run init</code> to set up, <code>npm run dev</code> to run, <code>npm run tour</code> to open the repo tour.</li>
-    <li><strong>Repo tour:</strong> one HTML page, about one side of A4. What the product is, the architecture diagram (loaded from <code>docs/architecture.svg</code>, not copied), how it meets the brief, a clear "this is a prototype" notice, and a pointer to the skipped list.</li>
+    <li><strong>Repo tour:</strong> one HTML page, about one side of A4. What the product is, the architecture diagram (loaded from <code>docs/architecture.svg</code>, not copied), how it meets the brief, a clear "this is a prototype" notice, and a pointer to the README's "Not built" table.</li>
     <li><strong>Copied engine:</strong> <code>engine.ts</code> carries a notice at the top that it was taken from another experiment and contains bugs and bloat.</li>
     <li><strong>System prompt:</strong> a short public prompt that says further rules have been removed.</li>
     <li><strong>Prompt history:</strong> a script strips the session log down to your messages and my replies, with every tool call and system note removed. You check the result before it is committed.</li>
@@ -270,7 +292,7 @@
     <li><strong>Fixed check</strong> (<code>npm run check</code>): type check, Biome lint and format, all tests.</li>
     <li><strong>Judgement check</strong>, in two parts:
       <ul>
-        <li><em>Code review.</em> A light pass. The reviewer is given the skipped list and told this is a prototype, so it looks for logic bugs and drift from our stated goals, not missing auth.</li>
+        <li><em>Code review.</em> A light pass. The reviewer is given the "Not built" table and told this is a prototype, so it looks for logic bugs and drift from our stated goals, not missing auth.</li>
         <li><em>Consistency check.</em> A skill kept in this repo with its rules, because it names this repo's folders and it is part of the demo. Numbered, versioned rules, for example "1.1 names and wording match across docs, code and tests" and "2.1 the e2e tests cover what the docs claim". The committing agent starts a checker agent. The checker starts a second agent that applies the rules and tags each finding with the rule behind it. The checker then drops trivial and wrong findings and reports only what needs action. Findings use a fixed response schema.</li>
       </ul>
     </li>
@@ -292,10 +314,10 @@
         <tr><td>Choosing the model per task, or letting the user override it</td><td>One model set in config is enough to show the idea.</td><td>After launch</td></tr>
         <tr><td>Evals and an <code>/evals</code> folder</td><td>Tuning a prompt costs credits, and the tuned prompt is not public anyway.</td><td>Before launch, then ongoing</td></tr>
         <tr><td>The full system prompt</td><td>Kept private. The public one is short and says so.</td><td>Already exists privately</td></tr>
-        <tr><td>CI/CD: GitHub Actions, checks on every PR, deploy on merge to main</td><td>One person, one deploy. The checks run by hand.</td><td>Day one of a real project</td></tr>
+        <tr><td>CI/CD: GitHub Actions, checks on every PR, deploy on merge to main</td><td>One person, one deploy. The checks run by hand.</td><td>Before launch</td></tr>
         <tr><td>Monitoring and alerts</td><td>AI Gateway logs are enough to debug a demo.</td><td>Before launch: Workers Logs, Analytics Engine, alerts</td></tr>
         <tr><td>Timers and push notifications</td><td>The page shows the time. Alarms add moving parts.</td><td>Before launch</td></tr>
-        <tr><td>Billing and free credit per email</td><td>Needs auth first.</td><td>At launch</td></tr>
+        <tr><td>Billing and free credit per email</td><td>Needs auth first.</td><td>Before launch</td></tr>
         <tr><td>Cleaning up the copied scheduling engine</td><td>It works well enough and is already tested.</td><td>Before launch</td></tr>
         <tr><td>Improving the consistency rules over time</td><td>The first set of rules shows the method.</td><td>Ongoing</td></tr>
         <tr><td>Scale and throughput work</td><td>One object per chat is simple and consistent.</td><td>When usage needs it</td></tr>

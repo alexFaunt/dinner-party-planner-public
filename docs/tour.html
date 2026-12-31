@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinner party planner: repo tour</title>
+<style>
+  /* Layout idea: one page you can read in two minutes. Text column, diagram full width. */
+  :root {
+    --paper: #f6f7f4; --panel: #ffffff; --ink: #1c2530; --muted: #5d6875; --line: #c9d0d6;
+    --pick: #0b7a63; --warn: #a8500a; --warn-soft: #fbead9;
+    --body: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --paper: #151a20; --panel: #1d242c; --ink: #e6eaee; --muted: #9aa5b1; --line: #3a4551; --pick: #4fc7ab; --warn: #f0a35a; --warn-soft: #3a2a18; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--body); }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 56px; display: flex; flex-direction: column; gap: 22px; }
+  h1 { font: 600 30px/1.15 var(--display); margin: 0; text-wrap: balance; }
+  h2 { font: 600 19px/1.2 var(--display); margin: 0 0 6px; }
+  p { margin: 0; max-width: 68ch; }
+  code { font: 13px var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  .notice { background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 10px 14px; border-radius: 4px; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; }
+  figure img { display: block; width: 100%; min-width: 640px; height: auto; }
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  a { color: var(--pick); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Dinner party planner: a two minute tour</h1>
+  </header>
+
+  <p class="notice"><strong>This is a prototype.</strong> It shows an AI application on Cloudflare. It has no login, no rate limits and a short public system prompt. For demonstration purposes only, not to be deployed.</p>
+
+  <section>
+    <h2>What it is</h2>
+    <p>You paste your recipes into a chat and say when you want to eat. A model on Workers AI turns them into one timed plan for the day, drawn as a chart with a lane for the oven, hob, counter and fridge. You change the plan by chat. When you start cooking you press Done on each step, and the model moves the plan when you run early or late.</p>
+  </section>
+
+  <section>
+    <h2>How it fits together</h2>
+    <figure><img src="architecture.svg" alt="Architecture: a browser talks over a WebSocket to one Worker. The Worker serves the React app and passes chat traffic to one Durable Object per chat. That object keeps the messages and the plan in SQLite and calls Workers AI through AI Gateway."></figure>
+    <p>One Worker serves the React app and routes each chat to its own Durable Object. That object keeps the chat and the plan in SQLite, runs the model, and pushes the plan to every open browser.</p>
+  </section>
+
+  <section>
+    <h2>How it meets the brief</h2>
+    <div class="table">
+      <table>
+        <thead><tr><th>The brief asks for</th><th>Here</th><th>Start reading at</th></tr></thead>
+        <tbody>
+          <tr><td>An LLM</td><td>Llama 3.3 70B on Workers AI, through AI Gateway.</td><td><code>src/server/model.ts</code></td></tr>
+          <tr><td>Workflow or coordination</td><td>A Durable Object runs the model in a loop of checked tool calls. Fixed rules pick the tools for each round, repair bad calls, and decide when a button press needs the model.</td><td><code>src/server/agent.ts</code></td></tr>
+          <tr><td>Chat or voice input</td><td>Chat over a WebSocket. A button press calls the chat object, which saves it as a chat message.</td><td><code>src/client/ChatPage.tsx</code></td></tr>
+          <tr><td>Memory or state</td><td>SQLite in the Durable Object: chat messages, and the plan in its own tables.</td><td><code>src/server/store.ts</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Three ideas worth knowing</h2>
+    <p><strong>The model never writes the plan.</strong> It calls small tools such as <code>add_steps</code> and <code>move_step</code>. Each call is checked, and code works out the clock times.</p>
+    <p><strong>One clock.</strong> The browser's clock draws the "now" line and is sent with every message and button press, so the model always knows the time.</p>
+    <p><strong>Tests cost nothing.</strong> A replay model reads saved answers from <code>src/server/fixtures/recorded.json</code>. No test calls Workers AI.</p>
+  </section>
+
+  <section>
+    <h2>Where to go next</h2>
+    <p><code>README.md</code> has setup, the commands and, at the bottom, the <strong>Not built</strong> table. That table is the roadmap and the list of limits. <a href="design.html">design.html</a> has the full design and the options that were turned down.</p>
+  </section>
+</main>
+</body>
+</html>

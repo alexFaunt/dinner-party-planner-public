@@ -42,7 +42,7 @@
   <text class="t" x="46" y="330">Gantt panel</text>
   <text class="s" x="46" y="348">useAgent hook + engine.ts</text>
   <text class="s" x="46" y="364">"Done" and "more time"</text>
-  <text class="s" x="46" y="380">buttons post a chat message</text>
+  <text class="s" x="46" y="380">are saved as chat messages</text>
   <text class="s" x="46" y="396">"now" line</text>
   <rect class="hl" x="34" y="432" width="192" height="88" rx="6"/>
   <text class="t" x="46" y="456">One clock</text>
@@ -60,7 +60,7 @@
   <text class="s" x="426" y="183">makes a long random id</text>
   <rect class="in" x="414" y="210" width="172" height="170" rx="6"/>
   <text class="t" x="426" y="234">Agent router</text>
-  <text class="s" x="426" y="254">/agents/planner/&lt;chat id&gt;</text>
+  <text class="s" x="426" y="254">/agents/planner-agent/&lt;chat id&gt;</text>
   <text class="s" x="426" y="270">finds that chat's object</text>
   <text class="s" x="426" y="286">and hands over the socket</text>
   <text class="s" x="426" y="318">The chat id in the link</text>
@@ -95,7 +95,7 @@
   <rect class="in" x="920" y="285" width="180" height="100" rx="6"/>
   <text class="t" x="932" y="308">SQLite (inside the object)</text>
   <text class="s" x="932" y="327">messages</text>
-  <text class="s" x="932" y="343">plan, courses, areas, dishes</text>
+  <text class="s" x="932" y="343">meal, courses, dishes</text>
   <text class="s" x="932" y="359">steps</text>
 
   <path class="a" d="M586 295 H630 V135 H680" marker-end="url(#ar)" marker-start="url(#ar)"/>
