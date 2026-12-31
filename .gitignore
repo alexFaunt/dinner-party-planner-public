@@ -4,3 +4,6 @@ dist/
 .wrangler/
 .dev.vars
 docs/prompt-history.md
+.cloudflare/
+test-results/
+playwright-report/
