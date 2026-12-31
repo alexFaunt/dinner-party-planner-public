@@ -18,7 +18,7 @@ Change the version when a rule is added, removed or reworded. Keep the ids of ol
 
 ## 3. Scope
 
-- **3.1** Nothing in the README's "Not built" table is built, and nothing that is built is in that table.
+- **3.1** Nothing in the README's "Skipped for the prototype" table is built, and nothing that is built is in that table.
 - **3.2** `docs/architecture.svg` matches the bindings and classes in `cloudflare.config.ts` and `src/server/`.
 - **3.3** The system prompt in `src/server/prompt.ts` stays short and ends by saying further rules have been removed.
 

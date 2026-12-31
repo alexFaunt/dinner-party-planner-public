@@ -63,8 +63,6 @@ describe('Chat', () => {
 
   it('shows an error line', () => {
     render(<Chat {...props} hasError />)
-    expect(screen.getByRole('alert').textContent).toBe(
-      'The model could not answer. The daily allowance or the spend cap may be used up. Try again later.',
-    )
+    expect(screen.getByRole('alert').textContent).toBe('The model could not answer. The daily allowance may be used up. Try again later.')
   })
 })

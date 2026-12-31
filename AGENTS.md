@@ -1,13 +1,13 @@
 # Working in this repo
 
-A prototype. Read `README.md` first. The "Not built" table at the bottom of the README is the roadmap: do not build anything on it unless asked.
+A prototype. Read `README.md` first. The "Skipped for the prototype" table at the bottom of the README is the roadmap: do not build anything on it unless asked.
 
 ## Commands
 
 - Use the `package.json` scripts. Never run `tsc`, `vitest`, `biome` or `playwright` by hand.
 - While working, run one test file: `npm run test:unit -- src/server/planEdits.test.ts`.
 - Chat object tests are named `*.workers.test.ts` and run with `npm run test:workers -- <file>`.
-- `npm run dev` calls real Workers AI and spends the daily allowance, then money up to the spend cap. Use `npm run dev:recorded` unless you need the real model.
+- `npm run dev` calls real Workers AI and spends the free daily allowance, and money on a paid plan. Use `npm run dev:recorded` unless you need the real model.
 - `npm run record` also spends the allowance. Ask before running it.
 
 ## Tests
@@ -29,5 +29,5 @@ A prototype. Read `README.md` first. The "Not built" table at the bottom of the 
 ## Before every commit
 
 1. `npm run check` passes.
-2. Code review: start a subagent that did not write the code. Ask it for logic bugs and drift from the README only. Give it the "Not built" table and tell it not to report anything on that table.
+2. Code review: start a subagent that did not write the code. Ask it for logic bugs and drift from the README only. Give it the "Skipped for the prototype" table and tell it not to report anything on that table.
 3. Consistency check: run the `consistency-check` skill in `.claude/skills/consistency-check/` and fix what it reports.

@@ -182,8 +182,11 @@ describe('cooking', () => {
 
   it('asks the model when a step is done more than 5 minutes late', async () => {
     const chat = await cookingChat('done-late')
+    const planBefore = chat.view()?.plan
     await chat.call('pressDone', [script.late.id, script.late.at])
     expect(chat.view()?.doneAt).toEqual({ [script.late.id]: script.late.at })
+    // A late Done moves nothing by itself. Only a tool call from the model changes the plan.
+    expect(chat.view()?.plan).toEqual(planBefore)
     expect((await chat.transcript()).slice(-2)).toEqual([
       `user: [${script.late.label}](step ${script.late.id}) done at ${formatClock(script.late.at)}`,
       'assistant: That is 12 minutes behind, but the soup only needs to simmer for 25 minutes and is not blended until 12:30. Nothing needs to change.',

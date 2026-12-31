@@ -48,7 +48,7 @@ export function Chat({ messages, now, busy, hasError, hasPlan, onSend }: Props) 
       </div>
       {hasError && (
         <p className="error" role="alert">
-          The model could not answer. The daily allowance or the spend cap may be used up. Try again later.
+          The model could not answer. The daily allowance may be used up. Try again later.
         </p>
       )}
       {!hasPlan && (
