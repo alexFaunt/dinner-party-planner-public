@@ -1,0 +1,361 @@
+{
+  "about": "Model replies that tests and the recorded dev mode replay, so they never call Workers AI. Each turn says where it came from. Re-record with: npm run record",
+  "replies": {
+    "starter at 13:00, main at 14:00, pudding at 15:15. guests arrive from 12:30. leek and potato soup (starter): slice 3 lee": {
+      "source": "Recorded from @cf/meta/llama-3.3-70b-instruct-fp8-fast on 2026-12-31. Not edited.",
+      "rounds": [
+        {
+          "toolCalls": [
+            {
+              "toolName": "set_meal",
+              "input": {
+                "courses": [
+                  {
+                    "course": "starter",
+                    "name": "Leek and potato soup",
+                    "time": "13:00"
+                  },
+                  {
+                    "course": "main",
+                    "name": "Roast chicken",
+                    "time": "14:00"
+                  },
+                  {
+                    "course": "pudding",
+                    "name": "Chocolate pots",
+                    "time": "15:15"
+                  }
+                ],
+                "guestsArrive": "12:30"
+              }
+            }
+          ]
+        },
+        {
+          "toolCalls": [
+            {
+              "toolName": "add_steps",
+              "input": {
+                "steps": [
+                  {
+                    "id": "leek-and-potato-soup-prepare",
+                    "dish": "Leek and potato soup",
+                    "label": "Slice and cube",
+                    "area": "counter",
+                    "workMin": 15,
+                    "actions": [
+                      "Slice 3 leeks",
+                      "Cube 2 potatoes"
+                    ],
+                    "course": "starter",
+                    "minutesBeforeCourse": 120,
+                    "after": null,
+                    "then": null
+                  },
+                  {
+                    "id": "leek-and-potato-soup-soften",
+                    "dish": "Leek and potato soup",
+                    "label": "Soften leeks",
+                    "area": "hob",
+                    "workMin": 5,
+                    "actions": [
+                      "Soften the leeks in 30g butter for 5 minutes"
+                    ],
+                    "course": "starter",
+                    "minutesBeforeCourse": 115,
+                    "after": [
+                      "leek-and-potato-soup-prepare"
+                    ],
+                    "then": {
+                      "kind": "wait",
+                      "label": "Add potatoes and stock",
+                      "min": 25,
+                      "area": "hob",
+                      "until": "leek-and-potato-soup-blend"
+                    }
+                  },
+                  {
+                    "id": "leek-and-potato-soup-blend",
+                    "dish": "Leek and potato soup",
+                    "label": "Blend",
+                    "area": "counter",
+                    "workMin": 5,
+                    "actions": [
+                      "Blend until smooth"
+                    ],
+                    "course": "starter",
+                    "minutesBeforeCourse": 30,
+                    "after": [
+                      "leek-and-potato-soup-soften"
+                    ],
+                    "then": {
+                      "kind": "wait",
+                      "label": "Reheat gently",
+                      "min": 10,
+                      "area": "hob",
+                      "until": "serve-starter"
+                    }
+                  },
+                  {
+                    "id": "roast-chicken-rub",
+                    "dish": "Roast chicken",
+                    "label": "Rub chicken",
+                    "area": "counter",
+                    "workMin": 10,
+                    "actions": [
+                      "Rub a 2kg chicken with butter, salt and pepper"
+                    ],
+                    "course": "main",
+                    "minutesBeforeCourse": 120,
+                    "after": null,
+                    "then": {
+                      "kind": "cook",
+                      "label": "Roast chicken",
+                      "min": 90,
+                      "area": "oven",
+                      "until": "roast-chicken-rest"
+                    }
+                  },
+                  {
+                    "id": "roast-chicken-rest",
+                    "dish": "Roast chicken",
+                    "label": "Rest chicken",
+                    "area": "counter",
+                    "workMin": 0,
+                    "actions": [],
+                    "course": "main",
+                    "minutesBeforeCourse": 25,
+                    "after": [
+                      "roast-chicken-rub"
+                    ],
+                    "then": {
+                      "kind": "wait",
+                      "label": "Carve chicken",
+                      "min": 8,
+                      "area": "counter",
+                      "until": "serve-main"
+                    }
+                  },
+                  {
+                    "id": "roast-potatoes-prepare",
+                    "dish": "Roast potatoes",
+                    "label": "Peel and cut potatoes",
+                    "area": "counter",
+                    "workMin": 15,
+                    "actions": [
+                      "Peel and cut 1.2kg potatoes"
+                    ],
+                    "course": "main",
+                    "minutesBeforeCourse": 120,
+                    "after": null,
+                    "then": {
+                      "kind": "cook",
+                      "label": "Parboil potatoes",
+                      "min": 10,
+                      "area": "hob",
+                      "until": "roast-potatoes-roast"
+                    }
+                  },
+                  {
+                    "id": "roast-potatoes-roast",
+                    "dish": "Roast potatoes",
+                    "label": "Roast potatoes",
+                    "area": "oven",
+                    "workMin": 0,
+                    "actions": [],
+                    "course": "main",
+                    "minutesBeforeCourse": 60,
+                    "after": [
+                      "roast-potatoes-prepare"
+                    ],
+                    "then": {
+                      "kind": "cook",
+                      "label": "Toss in hot oil and roast",
+                      "min": 60,
+                      "area": "oven",
+                      "until": "serve-main"
+                    }
+                  },
+                  {
+                    "id": "gravy-prepare",
+                    "dish": "Gravy",
+                    "label": "Stir flour into juices",
+                    "area": "hob",
+                    "workMin": 10,
+                    "actions": [
+                      "Stir 1 tbsp flour into the roasting tin juices, add 400ml stock and simmer"
+                    ],
+                    "course": "main",
+                    "minutesBeforeCourse": 25,
+                    "after": [
+                      "roast-chicken-rest"
+                    ],
+                    "then": null
+                  },
+                  {
+                    "id": "chocolate-pots-prepare",
+                    "dish": "Chocolate pots",
+                    "label": "Melt chocolate and stir in cream",
+                    "area": "counter",
+                    "workMin": 15,
+                    "actions": [
+                      "Melt 150g dark chocolate, stir in 300ml hot cream, pour into 6 pots"
+                    ],
+                    "course": "pudding",
+                    "minutesBeforeCourse": 190,
+                    "after": null,
+                    "then": {
+                      "kind": "wait",
+                      "label": "Chill",
+                      "min": 180,
+                      "area": "fridge",
+                      "until": "serve-pudding"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "toolCalls": [
+            {
+              "toolName": "move_step",
+              "input": {
+                "id": "chocolate-pots-prepare",
+                "minutesLater": -5
+              }
+            }
+          ]
+        },
+        {
+          "toolCalls": [
+            {
+              "toolName": "move_step",
+              "input": {
+                "id": "roast-potatoes-prepare",
+                "minutesLater": -5
+              }
+            }
+          ]
+        },
+        {
+          "toolCalls": [
+            {
+              "toolName": "move_step",
+              "input": {
+                "id": "roast-chicken-rub",
+                "minutesLater": -10
+              }
+            }
+          ]
+        },
+        {
+          "text": "{\"name\": \"move_step\", \"parameters\": {\"id\": \"gravy-prepare\", \"minutesLater\": 5}}"
+        }
+      ]
+    },
+    "the chicken is bigger than i thought. give it 20 more minutes in the oven.": {
+      "source": "First round recorded from Llama 3.3 on Workers AI on 2026-12-31: it sent the number as text, which the server repairs. The rest is written by hand.",
+      "rounds": [
+        {
+          "toolCalls": [
+            {
+              "toolName": "update_step",
+              "input": {
+                "id": "roast-chicken-rub",
+                "thenMin": "110"
+              }
+            }
+          ]
+        },
+        {
+          "toolCalls": [
+            {
+              "toolName": "move_step",
+              "input": {
+                "id": "roast-chicken-rub",
+                "minutesLater": -20
+              }
+            }
+          ]
+        },
+        {
+          "text": "The chicken now roasts for 110 minutes. I have moved it into the oven 20 minutes earlier, so the main course is still at 14:00."
+        }
+      ]
+    },
+    "[soften leeks](step leek-and-potato-soup-soften) done at 11:32": {
+      "source": "Written by hand. To be replaced by a real recording.",
+      "rounds": [
+        {
+          "text": "That is 12 minutes behind, but the soup only needs to simmer for 25 minutes and is not blended until 12:30. Nothing needs to change."
+        }
+      ]
+    },
+    "[rub chicken](step roast-chicken-rub) needs more time at 11:40": {
+      "source": "Written by hand. To be replaced by a real recording.",
+      "rounds": [
+        {
+          "toolCalls": [
+            {
+              "toolName": "update_step",
+              "input": {
+                "id": "roast-chicken-rub",
+                "workMin": 15
+              }
+            }
+          ]
+        },
+        {
+          "toolCalls": [
+            {
+              "toolName": "set_course_time",
+              "input": {
+                "course": "main",
+                "time": "14:05"
+              }
+            }
+          ]
+        },
+        {
+          "text": "I have given the chicken 5 more minutes. It goes in the oven at 11:45, so the main course moves to 14:05."
+        }
+      ]
+    },
+    "i am starting to cook now.": {
+      "source": "Written by hand. To be replaced by a real recording.",
+      "rounds": [
+        {
+          "toolCalls": [
+            {
+              "toolName": "start_cooking",
+              "input": {}
+            }
+          ]
+        },
+        {
+          "text": "Cooking has started. Good luck!"
+        }
+      ]
+    }
+  },
+  "script": {
+    "startAt": 655,
+    "onTime": {
+      "id": "leek-and-potato-soup-prepare",
+      "label": "Slice and cube",
+      "at": 675
+    },
+    "late": {
+      "id": "leek-and-potato-soup-soften",
+      "label": "Soften leeks",
+      "at": 692
+    },
+    "moreTime": {
+      "id": "roast-chicken-rub",
+      "label": "Rub chicken",
+      "at": 700
+    }
+  }
+}
