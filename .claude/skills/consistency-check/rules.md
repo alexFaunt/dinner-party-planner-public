@@ -1,6 +1,6 @@
 # Consistency rules
 
-Version: 1.1
+Version: 1.2
 
 Change the version when a rule is added, removed or reworded. Keep the ids of old rules.
 
@@ -21,3 +21,12 @@ Change the version when a rule is added, removed or reworded. Keep the ids of ol
 - **3.1** Nothing in the README's "Not built" table is built, and nothing that is built is in that table.
 - **3.2** `docs/architecture.svg` matches the bindings and classes in `cloudflare.config.ts` and `src/server/`.
 - **3.3** The system prompt in `src/server/prompt.ts` stays short and ends by saying further rules have been removed.
+
+## Facts for the reader
+
+These are true and are not findings.
+
+- "The code tour" named in `docs/design.html` is a private page outside this repo. `docs/tour.html` is the short repo tour.
+- `docs/prompt-history.md` is ignored by git on purpose, until its owner has read it.
+- The chart drawn on the landing page is a made-up example meal. It is not the plan built from the sample recipes.
+- `createAI` from the `agents` package sends every call through the AI Gateway named `default`, with no setting in this repo.

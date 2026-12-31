@@ -3,12 +3,12 @@ export type ToolName = (typeof TOOL_NAMES)[number]
 
 /** True when the cook's message says they are starting to cook. */
 export function wantsToStart(text: string): boolean {
-  return /\b(start|starting|begin|beginning) (to cook|cooking|now)\b|\bcooking now\b/i.test(text)
+  return /\b(start|starting|begin|beginning) (to cook|cooking|now)\b|\bcooking now\b|\blet'?s (start|begin|get started)\b/i.test(text)
 }
 
 /** Reads the clock time from a button press message such as "[Rub chicken](step rub) done at 11:32". */
 export function pressTime(text: string): number | null {
-  const found = /^\[.+\]\(step [^)]*\) .* at (\d\d):(\d\d)$/.exec(text)
+  const found = /^\[.*\]\(step .*\) (?:done|needs more time) at (\d\d):(\d\d)$/s.exec(text)
   return found ? Number(found[1]) * 60 + Number(found[2]) : null
 }
 

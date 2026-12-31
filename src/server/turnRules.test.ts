@@ -9,6 +9,8 @@ describe('wantsToStart', () => {
   it('is true for short ways of saying it', () => {
     expect(wantsToStart("OK, I'm starting now")).toBe(true)
     expect(wantsToStart('I am cooking now')).toBe(true)
+    expect(wantsToStart("Let's begin")).toBe(true)
+    expect(wantsToStart('ok lets start')).toBe(true)
   })
 
   it('is false for a message that only talks about cooking times', () => {
@@ -30,8 +32,14 @@ describe('pressTime', () => {
     expect(pressTime('[Roasting](step chicken-in) needs more time at 13:05')).toBe(13 * 60 + 5)
   })
 
+  it('reads the time when the label has brackets or is empty', () => {
+    expect(pressTime('[Rest (10 min): keep at 60C](step chicken-in) done at 13:05')).toBe(13 * 60 + 5)
+    expect(pressTime('[](step chicken-in) done at 13:05')).toBe(13 * 60 + 5)
+  })
+
   it('is null for a typed message', () => {
     expect(pressTime('Move the soup to 13:05')).toBe(null)
+    expect(pressTime('[note](step 2) I put it in at 11:32')).toBe(null)
   })
 })
 
