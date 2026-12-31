@@ -11,7 +11,8 @@ import type {
 } from './toolSchemas'
 
 /** What a tool call gives back to the model. A plan that fails the checks is not saved. */
-export type EditResult = { ok: boolean; view: PlanView; message: string; problems: string[] }
+/** `problems` are for the model to fix. `busyTimes` lists times two jobs clash, for the cook to know. */
+export type EditResult = { ok: boolean; view: PlanView; message: string; problems: string[]; busyTimes: string[] }
 
 function slug(name: string): string {
   return name
@@ -107,10 +108,10 @@ function dishesOf(steps: Step[], names: Map<string, string>): Plan['dishes'] {
   return ids.map((id) => ({ id, name: names.get(id) ?? id }))
 }
 
-const MAX_OVERLAPS = 3
+const MAX_BUSY_TIMES = 3
 
 /** Pairs of hands-on steps that need the cook at the same time. Only the first few are listed. */
-function overlaps(plan: Plan, doneAt: PlanView['doneAt']): string[] {
+function busyTimes(plan: Plan, doneAt: PlanView['doneAt']): string[] {
   const jobs = timeSteps(plan)
     .filter((item) => item.step.workMin > 0 && doneAt[item.step.id] === undefined)
     .sort((a, b) => a.start - b.start)
@@ -120,14 +121,13 @@ function overlaps(plan: Plan, doneAt: PlanView['doneAt']): string[] {
       .filter((second) => second.start < first.workEnd)
       .map((second) => `"${first.step.label}" and "${second.step.label}" both need the cook at ${formatClock(second.start)}.`),
   )
-  return found.slice(0, MAX_OVERLAPS)
+  return found.slice(0, MAX_BUSY_TIMES)
 }
 
-function warnings(plan: Plan, doneAt: PlanView['doneAt']): string[] {
-  const late = courseTimes(plan)
+function lateness(plan: Plan): string[] {
+  return courseTimes(plan)
     .filter((course) => course.lateBy > 0)
     .map((course) => `The ${course.id} course will be ${course.lateBy} minutes late with these timings.`)
-  return [...late, ...overlaps(plan, doneAt)]
 }
 
 /** Steps in an area this kitchen does not have go on the counter, with a note for the model. */
@@ -150,7 +150,7 @@ function fitAreas(steps: Step[], areas: Plan['areas']): { steps: Step[]; notes: 
 }
 
 function rejected(view: PlanView, problems: string[]): EditResult {
-  return { ok: false, view, message: 'Nothing was saved. Fix these problems and call the tool again.', problems }
+  return { ok: false, view, message: 'Nothing was saved. Fix these problems and call the tool again.', problems, busyTimes: [] }
 }
 
 /** Checks a changed plan. Returns the saved view, or the reasons it was not saved. */
@@ -165,7 +165,13 @@ function finish(view: PlanView, plan: Plan, dishNames: Map<string, string>, mess
   if (!parsed.success) return rejected(view, [...new Set(parsed.error.issues.map((issue) => issue.message))])
   const stepIds = new Set(steps.map((step) => step.id))
   const doneAt = Object.fromEntries(Object.entries(view.doneAt).filter(([id]) => stepIds.has(id)))
-  return { ok: true, view: { ...view, plan: parsed.data, doneAt }, message, problems: [...notes, ...warnings(parsed.data, doneAt)] }
+  return {
+    ok: true,
+    view: { ...view, plan: parsed.data, doneAt },
+    message,
+    problems: [...notes, ...lateness(parsed.data)],
+    busyTimes: busyTimes(parsed.data, doneAt),
+  }
 }
 
 function dishNamesOf(plan: Plan): Map<string, string> {

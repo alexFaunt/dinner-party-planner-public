@@ -102,27 +102,28 @@ describe('setMeal', () => {
     ])
   })
 
-  it('does not report an overlap with a step that is already done', () => {
+  it('does not report a busy time with a step that is already done', () => {
     const clash: StepInput = { ...gravy, id: 'peas', label: 'Boil the peas', minutesBeforeCourse: 10 }
     const done = { ...planned(), doneAt: { gravy: 13 * 60 + 50 } }
-    expect(addSteps(done, { steps: [clash] }).problems).toEqual([])
+    expect(addSteps(done, { steps: [clash] }).busyTimes).toEqual([])
   })
 
-  it('lists only the first three overlaps', () => {
+  it('lists only the first three busy times', () => {
     const at = (id: string): StepInput => ({ ...gravy, id, label: id, minutesBeforeCourse: 15 })
     const result = addSteps(planned(), { steps: [at('a'), at('b'), at('c')] })
-    expect(result.problems).toEqual([
+    expect(result.busyTimes).toEqual([
       '"Make the gravy" and "a" both need the cook at 13:45.',
       '"Make the gravy" and "b" both need the cook at 13:45.',
       '"Make the gravy" and "c" both need the cook at 13:45.',
     ])
   })
 
-  it('tells the model when two hands-on steps overlap', () => {
+  it('reports a busy time when two hands-on steps need the cook at once', () => {
     const clash: StepInput = { ...gravy, id: 'peas', label: 'Boil the peas', minutesBeforeCourse: 10 }
     const result = addSteps(planned(), { steps: [clash] })
     expect(result.ok).toBe(true)
-    expect(result.problems).toEqual(['"Make the gravy" and "Boil the peas" both need the cook at 13:50.'])
+    expect(result.problems).toEqual([])
+    expect(result.busyTimes).toEqual(['"Make the gravy" and "Boil the peas" both need the cook at 13:50.'])
   })
 
   it('keeps the cooking steps when the meal is set a second time', () => {

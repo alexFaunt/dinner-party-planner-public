@@ -94,7 +94,8 @@ It was designed and built with Claude Code. `npm run prompt-history` turns the s
 - A kitchen can only be made of four known areas: oven, hob, counter and fridge. The model may leave one out, but it cannot add a new kind.
 - A meal that runs past midnight is not handled.
 - Something that cooks right up to serving is drawn from when it goes in until the course time. If the model starts it too early, the bar is longer than the recipe says and nothing warns about it. The sample plan's roast potatoes show this.
-- Two hands-on steps can overlap. The tools tell the model about the first three overlaps, but nothing forces it to fix them.
+- A message that starts cooking cannot also change the plan. Once `start_cooking` is saved, the tools close for that turn, because Llama 3.3 otherwise rebuilt the plan.
+- Two hands-on steps can overlap. When steps are added, the tool tells the model about the first three of these busy times. It is told not to fix them unless the cook asks, because Llama 3.3 kept moving steps about when every edit reported them.
 
 ## Not built
 

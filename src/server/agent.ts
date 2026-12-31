@@ -64,7 +64,8 @@ export class PlannerAgent extends AIChatAgent<Env, PlanView> {
     else if (body.success) this.clockNow = body.data.now
     const sql = this.ctx.storage.sql
     const system = () => `${SYSTEM_PROMPT}\n\n${summarisePlan(loadView(sql), this.clockNow)}`
-    const askedToStart = wantsToStart(lastText)
+    // Starting twice would only close the tools, so the tool is offered once per meal.
+    const askedToStart = loadView(sql).cookingStartedAt === null && wantsToStart(lastText)
     const recent = this.messages.slice(-MAX_MODEL_MESSAGES)
     const result = streamText({
       model: pickModel(this.env),
@@ -78,7 +79,13 @@ export class PlannerAgent extends AIChatAgent<Env, PlanView> {
         const saved = steps.flatMap((step) =>
           step.toolResults.filter((made) => savedOutput.safeParse(made.output).success).map((made) => made.toolName),
         )
-        const activeTools = toolsForRound({ round: stepNumber, maxRounds: MAX_TOOL_ROUNDS, askedToStart, saved })
+        const activeTools = toolsForRound({
+          round: stepNumber,
+          maxRounds: MAX_TOOL_ROUNDS,
+          askedToStart,
+          fromButton: pressedAt !== null,
+          saved,
+        })
         if (activeTools.length === 0) return { system: `${system()}\n\n${LAST_ROUND_NOTE}`, activeTools, toolChoice: 'none' }
         return { system: system(), activeTools }
       },

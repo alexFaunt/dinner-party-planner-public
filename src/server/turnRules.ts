@@ -17,16 +17,19 @@ export type RoundFacts = {
   round: number
   maxRounds: number
   askedToStart: boolean
+  /** True when the turn came from a Done or Need more time button. */
+  fromButton: boolean
   /** Tools that already saved something in this turn. */
   saved: string[]
 }
 
 /** Picks the tools the model may use in the next round. An empty list makes it reply in words. */
 export function toolsForRound(facts: RoundFacts): ToolName[] {
-  if (facts.round >= facts.maxRounds - 1) return []
+  if (facts.round >= facts.maxRounds - 1 || facts.saved.includes('start_cooking')) return []
   return TOOL_NAMES.filter((name) => {
-    if (name === 'start_cooking') return facts.askedToStart && !facts.saved.includes(name)
-    if (name === 'set_meal') return !facts.saved.includes(name)
+    if (name === 'start_cooking') return facts.askedToStart && !facts.fromButton
+    if (name === 'add_steps') return !facts.fromButton
+    if (name === 'set_meal') return !facts.fromButton && !facts.saved.includes(name)
     return true
   })
 }

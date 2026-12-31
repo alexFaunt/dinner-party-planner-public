@@ -13,11 +13,15 @@ export type PlanAccess = {
 
 /** The tools the model may call. Each one checks the change before it is saved. */
 export function planTools(access: PlanAccess) {
+  const save = <Input>(edit: (view: PlanView, input: Input) => EditResult, input: Input) => {
+    const result = edit(access.read(), input)
+    if (result.ok) access.write(result.view)
+    return result
+  }
   const run =
     <Input>(edit: (view: PlanView, input: Input) => EditResult) =>
     async (input: Input) => {
-      const result = edit(access.read(), input)
-      if (result.ok) access.write(result.view)
+      const result = save(edit, input)
       return { ok: result.ok, message: result.message, problems: result.problems }
     }
   return {
@@ -29,7 +33,11 @@ export function planTools(access: PlanAccess) {
     add_steps: tool({
       description: 'Add cooking steps to the plan. Send every step in one call. A step with an id that exists is replaced.',
       inputSchema: addStepsInput,
-      execute: run(addSteps),
+      // Busy times are sent only here. Sent after every edit, the model keeps moving steps about.
+      execute: async (input) => {
+        const result = save(addSteps, input)
+        return { ok: result.ok, message: result.message, problems: result.problems, busyTimes: result.busyTimes }
+      },
     }),
     update_step: tool({
       description: 'Change one step: its title, actions, area, hands-on minutes, or the minutes of cooking or waiting after it.',

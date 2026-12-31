@@ -45,7 +45,7 @@ describe('pressTime', () => {
 
 describe('toolsForRound', () => {
   it('offers every tool except start_cooking at the start of a normal turn', () => {
-    expect(toolsForRound({ round: 0, maxRounds: 6, askedToStart: false, saved: [] })).toEqual([
+    expect(toolsForRound({ round: 0, maxRounds: 6, askedToStart: false, fromButton: false, saved: [] })).toEqual([
       'set_meal',
       'add_steps',
       'update_step',
@@ -56,11 +56,11 @@ describe('toolsForRound', () => {
   })
 
   it('offers start_cooking only when the cook asked to start', () => {
-    expect(toolsForRound({ round: 0, maxRounds: 6, askedToStart: true, saved: [] }).includes('start_cooking')).toBe(true)
+    expect(toolsForRound({ round: 0, maxRounds: 6, askedToStart: true, fromButton: false, saved: [] }).includes('start_cooking')).toBe(true)
   })
 
   it('takes set_meal away once it has saved, so the model cannot repeat it', () => {
-    expect(toolsForRound({ round: 1, maxRounds: 6, askedToStart: false, saved: ['set_meal'] })).toEqual([
+    expect(toolsForRound({ round: 1, maxRounds: 6, askedToStart: false, fromButton: false, saved: ['set_meal'] })).toEqual([
       'add_steps',
       'update_step',
       'move_step',
@@ -69,8 +69,30 @@ describe('toolsForRound', () => {
     ])
   })
 
+  it('offers only the small edit tools after a button press, so the plan is not rebuilt', () => {
+    expect(toolsForRound({ round: 0, maxRounds: 6, askedToStart: false, fromButton: true, saved: [] })).toEqual([
+      'update_step',
+      'move_step',
+      'remove_steps',
+      'set_course_time',
+    ])
+  })
+
+  it('offers no tools once cooking has started in this turn, so the plan is left alone', () => {
+    expect(toolsForRound({ round: 1, maxRounds: 6, askedToStart: true, fromButton: false, saved: ['start_cooking'] })).toEqual([])
+  })
+
+  it('does not offer start_cooking after a button press, even when the step name says start cooking', () => {
+    expect(toolsForRound({ round: 0, maxRounds: 6, askedToStart: true, fromButton: true, saved: [] })).toEqual([
+      'update_step',
+      'move_step',
+      'remove_steps',
+      'set_course_time',
+    ])
+  })
+
   it('offers no tools in the last round, so the turn always ends with words', () => {
-    expect(toolsForRound({ round: 5, maxRounds: 6, askedToStart: true, saved: [] })).toEqual([])
+    expect(toolsForRound({ round: 5, maxRounds: 6, askedToStart: true, fromButton: false, saved: [] })).toEqual([])
   })
 })
 
