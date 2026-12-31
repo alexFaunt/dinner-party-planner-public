@@ -91,10 +91,10 @@ It was designed and built with Claude Code. `npm run prompt-history` turns the s
 - Llama 3.3 sometimes sends a list or a number as text, repeats a tool call, or writes a tool call as plain words. The first is repaired in `src/server/turnRules.ts`. For the last, the chat shows "Updated the plan."
 - In `src/server/fixtures/recorded.json` each saved turn says where it came from. Some are real recordings and some are written by hand.
 - The scheduling engine in `src/shared/engine.ts` was copied from another experiment. It has bugs and more code than is used here.
-- The kitchen always has the same four areas: oven, hob, counter and fridge.
+- A kitchen can only be made of four known areas: oven, hob, counter and fridge. The model may leave one out, but it cannot add a new kind.
 - A meal that runs past midnight is not handled.
 - Something that cooks right up to serving is drawn from when it goes in until the course time. If the model starts it too early, the bar is longer than the recipe says and nothing warns about it. The sample plan's roast potatoes show this.
-- Two hands-on steps can overlap. The tools do not tell the model about it.
+- Two hands-on steps can overlap. The tools tell the model about the first three overlaps, but nothing forces it to fix them.
 
 ## Not built
 

@@ -1,5 +1,5 @@
 import { parseClock } from '../shared/engine'
-import { AREAS, courseTimes, formatClock, type PlanView, type TimedStep, timeSteps } from '../shared/plan'
+import { courseTimes, formatClock, type PlanView, type TimedStep, timeSteps } from '../shared/plan'
 
 export const PX_PER_MIN = 5
 export const CARD_WIDTH = 250
@@ -157,7 +157,7 @@ export function buildChart(view: PlanView, now: number, options: ChartOptions): 
     return { ...bar, x, width, open, underNow, cardX }
   })
 
-  const lanes = AREAS.map((area) => ({
+  const lanes = plan.areas.map((area) => ({
     id: area.id,
     name: area.name,
     rows: stack(bars.filter((bar) => bar.area === area.id).sort((a, b) => a.from - b.from)),

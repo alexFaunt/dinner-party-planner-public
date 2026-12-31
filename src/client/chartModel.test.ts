@@ -39,6 +39,13 @@ describe('buildChart', () => {
     expect(model.lanes.map((lane) => lane.name)).toEqual(['Oven', 'Hob', 'Counter', 'Fridge'])
   })
 
+  it('draws a lane only for the areas the kitchen has', () => {
+    const view = testView([testStep('a', -180)])
+    if (!view.plan) throw new Error('The test view has no plan.')
+    const noFridge = { ...view, plan: { ...view.plan, areas: view.plan.areas.filter((area) => area.id !== 'fridge') } }
+    expect(build(noFridge, 600, options).lanes.map((lane) => lane.name)).toEqual(['Oven', 'Hob', 'Counter'])
+  })
+
   it('gives a step with no hands-on time a bar wide enough to click', () => {
     const model = build(testView([testStep('a', -180, { workMin: 0 })]), 600, options)
     expect(bar(model, 'a:work').width).toBe(16)

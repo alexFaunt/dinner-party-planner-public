@@ -1,5 +1,5 @@
 import { type Plan, parseClock, planSchema, type Step } from '../shared/engine'
-import { AREAS, courseTimes, type PlanView } from '../shared/plan'
+import { AREAS, courseTimes, formatClock, type PlanView, timeSteps } from '../shared/plan'
 import type {
   AddStepsInput,
   MoveStepInput,
@@ -107,11 +107,46 @@ function dishesOf(steps: Step[], names: Map<string, string>): Plan['dishes'] {
   return ids.map((id) => ({ id, name: names.get(id) ?? id }))
 }
 
-/** Only lateness is reported. Other warnings made the model fiddle with the plan for many rounds. */
-function warnings(plan: Plan): string[] {
-  return courseTimes(plan)
+const MAX_OVERLAPS = 3
+
+/** Pairs of hands-on steps that need the cook at the same time. Only the first few are listed. */
+function overlaps(plan: Plan, doneAt: PlanView['doneAt']): string[] {
+  const jobs = timeSteps(plan)
+    .filter((item) => item.step.workMin > 0 && doneAt[item.step.id] === undefined)
+    .sort((a, b) => a.start - b.start)
+  const found = jobs.flatMap((first, index) =>
+    jobs
+      .slice(index + 1)
+      .filter((second) => second.start < first.workEnd)
+      .map((second) => `"${first.step.label}" and "${second.step.label}" both need the cook at ${formatClock(second.start)}.`),
+  )
+  return found.slice(0, MAX_OVERLAPS)
+}
+
+function warnings(plan: Plan, doneAt: PlanView['doneAt']): string[] {
+  const late = courseTimes(plan)
     .filter((course) => course.lateBy > 0)
     .map((course) => `The ${course.id} course will be ${course.lateBy} minutes late with these timings.`)
+  return [...late, ...overlaps(plan, doneAt)]
+}
+
+/** Steps in an area this kitchen does not have go on the counter, with a note for the model. */
+function fitAreas(steps: Step[], areas: Plan['areas']): { steps: Step[]; notes: string[] } {
+  const has = new Set(areas.map((area) => area.id))
+  const notes: string[] = []
+  const fitted = steps.map((step) => {
+    const moveWork = !has.has(step.area)
+    const moveThen = step.then !== undefined && !has.has(step.then.area)
+    if (moveWork) notes.push(`Step "${step.id}" used the ${step.area}, which this kitchen does not have. It was put on the counter.`)
+    if (step.then && moveThen) {
+      notes.push(
+        `The "${step.then.label}" part of step "${step.id}" used the ${step.then.area}, which this kitchen does not have. It was put on the counter.`,
+      )
+    }
+    const then = step.then && moveThen ? { ...step.then, area: 'counter' } : step.then
+    return { ...step, area: moveWork ? 'counter' : step.area, then }
+  })
+  return { steps: fitted, notes }
 }
 
 function rejected(view: PlanView, problems: string[]): EditResult {
@@ -122,13 +157,15 @@ function rejected(view: PlanView, problems: string[]): EditResult {
 function finish(view: PlanView, plan: Plan, dishNames: Map<string, string>, message: string): EditResult {
   const wrongCourse = unknownCourses(plan.steps, plan.courses)
   if (wrongCourse.length > 0) return rejected(view, wrongCourse)
-  const { steps: known, notes } = dropUnknownLinks(plan.steps)
-  const steps = linkEndings(known)
+  const { steps: known, notes: linkNotes } = dropUnknownLinks(plan.steps)
+  const { steps: fitted, notes: areaNotes } = fitAreas(known, plan.areas)
+  const notes = [...linkNotes, ...areaNotes]
+  const steps = linkEndings(fitted)
   const parsed = planSchema.safeParse({ ...plan, steps, dishes: dishesOf(steps, dishNames) })
   if (!parsed.success) return rejected(view, [...new Set(parsed.error.issues.map((issue) => issue.message))])
   const stepIds = new Set(steps.map((step) => step.id))
   const doneAt = Object.fromEntries(Object.entries(view.doneAt).filter(([id]) => stepIds.has(id)))
-  return { ok: true, view: { ...view, plan: parsed.data, doneAt }, message, problems: [...notes, ...warnings(parsed.data)] }
+  return { ok: true, view: { ...view, plan: parsed.data, doneAt }, message, problems: [...notes, ...warnings(parsed.data, doneAt)] }
 }
 
 function dishNamesOf(plan: Plan): Map<string, string> {
@@ -154,7 +191,13 @@ export function setMeal(view: PlanView, input: SetMealInput): EditResult {
     names.set(slug(entry.name), entry.name)
     return { ...serveStep(entry.course, entry.name), after: before?.after ?? [] }
   })
-  const plan: Plan = { meta: { deliveryTime: input.guestsArrive }, courses, areas: AREAS, dishes: [], steps: [...kept, ...serving] }
+  // The counter is always kept, because serving steps and steps with no area go there.
+  const known = new Set(AREAS.map((area) => area.id))
+  // An empty list, or one with a word that is not an area, is treated as not given.
+  const given = input.areas?.length && input.areas.every((id) => known.has(id)) ? input.areas : null
+  const wanted = new Set([...(given ?? old?.areas.map((area) => area.id) ?? known), 'counter'])
+  const areas = AREAS.filter((area) => wanted.has(area.id))
+  const plan: Plan = { meta: { deliveryTime: input.guestsArrive }, courses, areas, dishes: [], steps: [...kept, ...serving] }
   const result = finish(
     { ...view, guestsArrive: input.guestsArrive },
     plan,

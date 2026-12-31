@@ -5,6 +5,7 @@ import { AREAS, type PlanView } from '../shared/plan'
 const mealRow = z.object({ key: z.string(), value: z.string() })
 const courseRow = z.object({ id: z.string(), name: z.string(), time: z.string(), serve_step: z.string() })
 const dishRow = z.object({ id: z.string(), name: z.string() })
+const areaRow = z.object({ id: z.string(), name: z.string() })
 const stepRow = z.object({
   id: z.string(),
   dish: z.string(),
@@ -27,6 +28,7 @@ export function createTables(sql: SqlStorage): void {
   sql.exec(
     'CREATE TABLE IF NOT EXISTS courses (id TEXT PRIMARY KEY, position INTEGER NOT NULL, name TEXT NOT NULL, time TEXT NOT NULL, serve_step TEXT NOT NULL)',
   )
+  sql.exec('CREATE TABLE IF NOT EXISTS areas (id TEXT PRIMARY KEY, position INTEGER NOT NULL, name TEXT NOT NULL)')
   sql.exec('CREATE TABLE IF NOT EXISTS dishes (id TEXT PRIMARY KEY, name TEXT NOT NULL)')
   sql.exec(`CREATE TABLE IF NOT EXISTS steps (
     id TEXT PRIMARY KEY, position INTEGER NOT NULL, dish TEXT NOT NULL, label TEXT NOT NULL, area TEXT NOT NULL,
@@ -54,10 +56,16 @@ export function loadView(sql: SqlStorage): PlanView {
     .exec('SELECT * FROM steps ORDER BY position')
     .toArray()
     .map((row) => stepRow.parse(row))
+  // A plan saved with no areas gets the usual four, so its chart still has lanes.
+  const storedAreas = sql
+    .exec('SELECT id, name FROM areas ORDER BY position')
+    .toArray()
+    .map((row) => areaRow.parse(row))
+    .map((row) => ({ ...row, temp: '' }))
   const plan = planSchema.parse({
     meta: { deliveryTime: guestsArrive ?? '00:00' },
     courses: courses.map((row) => ({ id: row.id, name: row.name, time: row.time, serveStep: row.serve_step })),
-    areas: AREAS,
+    areas: storedAreas.length > 0 ? storedAreas : AREAS,
     dishes: sql
       .exec('SELECT id, name FROM dishes')
       .toArray()
@@ -86,7 +94,7 @@ export function loadView(sql: SqlStorage): PlanView {
 export function saveView(storage: DurableObjectStorage, view: PlanView): void {
   const sql = storage.sql
   storage.transactionSync(() => {
-    for (const table of ['meal', 'courses', 'dishes', 'steps']) sql.exec(`DELETE FROM ${table}`)
+    for (const table of ['meal', 'courses', 'areas', 'dishes', 'steps']) sql.exec(`DELETE FROM ${table}`)
     if (view.guestsArrive !== null) sql.exec('INSERT INTO meal (key, value) VALUES (?, ?)', 'guests_arrive', view.guestsArrive)
     if (view.cookingStartedAt !== null) {
       sql.exec('INSERT INTO meal (key, value) VALUES (?, ?)', 'cooking_started_at', String(view.cookingStartedAt))
@@ -101,6 +109,9 @@ export function saveView(storage: DurableObjectStorage, view: PlanView): void {
         course.time,
         course.serveStep,
       )
+    })
+    view.plan.areas.forEach((area, position) => {
+      sql.exec('INSERT INTO areas (id, position, name) VALUES (?, ?, ?)', area.id, position, area.name)
     })
     for (const dish of view.plan.dishes) sql.exec('INSERT INTO dishes (id, name) VALUES (?, ?)', dish.id, dish.name)
     view.plan.steps.forEach((step, position) => {

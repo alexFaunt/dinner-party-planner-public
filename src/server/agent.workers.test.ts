@@ -61,10 +61,12 @@ describe('building the plan by chat', () => {
     const chat = await chatWithPlan('plan-tables')
     const stub = await getAgentByName(env.PlannerAgent, 'plan-tables')
     const counts = await runInDurableObject(stub, (_instance: PlannerAgent, state) => ({
+      areas: state.storage.sql.exec('SELECT COUNT(*) AS total FROM areas').one().total,
       courses: state.storage.sql.exec('SELECT COUNT(*) AS total FROM courses').one().total,
       steps: state.storage.sql.exec('SELECT COUNT(*) AS total FROM steps').one().total,
       stored: loadView(state.storage.sql),
     }))
+    expect(counts.areas).toBe(4)
     expect(counts.courses).toBe(3)
     expect(counts.steps).toBe(12)
     expect(counts.stored).toEqual(chat.view())

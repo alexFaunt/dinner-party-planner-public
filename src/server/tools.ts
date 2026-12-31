@@ -22,7 +22,7 @@ export function planTools(access: PlanAccess) {
     }
   return {
     set_meal: tool({
-      description: 'Save the course times and when guests arrive. Call this once, before add_steps.',
+      description: 'Save the course times, when guests arrive, and the kitchen areas. Call this once, before add_steps.',
       inputSchema: setMealInput,
       execute: run(setMeal),
     }),

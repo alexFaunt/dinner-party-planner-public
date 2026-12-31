@@ -95,7 +95,7 @@
   <rect class="in" x="920" y="285" width="180" height="100" rx="6"/>
   <text class="t" x="932" y="308">SQLite (inside the object)</text>
   <text class="s" x="932" y="327">messages</text>
-  <text class="s" x="932" y="343">meal, courses, dishes</text>
+  <text class="s" x="932" y="343">meal, courses, areas, dishes</text>
   <text class="s" x="932" y="359">steps</text>
 
   <path class="a" d="M586 295 H630 V135 H680" marker-end="url(#ar)" marker-start="url(#ar)"/>

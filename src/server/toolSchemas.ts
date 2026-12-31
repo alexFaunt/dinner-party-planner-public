@@ -3,6 +3,9 @@ import { z } from 'zod'
 const clock = z.string().regex(/^\d{1,2}:\d{2}$/)
 const course = z.enum(['starter', 'main', 'pudding'])
 
+// An area the model made up falls back to the counter, so one odd word does not reject a whole plan.
+const area = z.enum(['oven', 'hob', 'counter', 'fridge']).catch('counter')
+
 export const setMealInput = z.object({
   courses: z
     .array(
@@ -14,10 +17,11 @@ export const setMealInput = z.object({
     )
     .min(1),
   guestsArrive: clock.describe('24 hour time the guests arrive'),
+  areas: z
+    .array(z.string())
+    .nullish()
+    .describe('The kitchen areas the cook has, from: oven, hob, counter, fridge. Leave out unless the cook says one is missing.'),
 })
-
-// An area the model made up falls back to the counter, so one odd word does not reject a whole plan.
-const area = z.enum(['oven', 'hob', 'counter', 'fridge']).catch('counter')
 
 // The model often sends null or an empty list where a field should be left out, so those are allowed.
 export const stepInput = z.object({

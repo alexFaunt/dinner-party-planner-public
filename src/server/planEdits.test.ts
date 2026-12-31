@@ -61,6 +61,60 @@ describe('setMeal', () => {
     expect(startOf(result.view, 'serve-main')).toBe(14 * 60)
   })
 
+  it('uses all four kitchen areas when none are named', () => {
+    expect(setMeal(EMPTY_VIEW, meal).view.plan?.areas.map((area) => area.id)).toEqual(['oven', 'hob', 'counter', 'fridge'])
+  })
+
+  it('keeps only the areas the cook has, and always the counter', () => {
+    const result = setMeal(EMPTY_VIEW, { ...meal, areas: ['hob', 'oven'] })
+    expect(result.view.plan?.areas.map((area) => area.id)).toEqual(['oven', 'hob', 'counter'])
+  })
+
+  it('moves a step to the counter when its area is not in this kitchen', () => {
+    const noFridge = setMeal(EMPTY_VIEW, { ...meal, areas: ['oven', 'hob'] }).view
+    const chill: StepInput = { ...gravy, id: 'chill', area: 'fridge', minutesBeforeCourse: 60 }
+    const result = addSteps(noFridge, { steps: [chill] })
+    expect(result.view.plan?.steps.find((step) => step.id === 'chill')?.area).toBe('counter')
+    expect(result.problems).toEqual(['Step "chill" used the fridge, which this kitchen does not have. It was put on the counter.'])
+  })
+
+  it('treats an empty list of areas, or one with an unknown word, as not given', () => {
+    const four = ['oven', 'hob', 'counter', 'fridge']
+    expect(setMeal(EMPTY_VIEW, { ...meal, areas: [] }).view.plan?.areas.map((area) => area.id)).toEqual(four)
+    expect(setMeal(EMPTY_VIEW, { ...meal, areas: ['oven', 'stove'] }).view.plan?.areas.map((area) => area.id)).toEqual(four)
+  })
+
+  it('keeps the kitchen areas when the meal is set again without them', () => {
+    const noFridge = setMeal(EMPTY_VIEW, { ...meal, areas: ['oven', 'hob'] }).view
+    expect(setMeal(noFridge, meal).view.plan?.areas.map((area) => area.id)).toEqual(['oven', 'hob', 'counter'])
+  })
+
+  it('names the part of a step that was moved to the counter', () => {
+    const noOven = setMeal(EMPTY_VIEW, { ...meal, areas: ['hob'] }).view
+    const bake: StepInput = {
+      ...gravy,
+      id: 'bake',
+      minutesBeforeCourse: 60,
+      then: { kind: 'wait', label: 'Baking', min: 30, area: 'oven' },
+    }
+    expect(addSteps(noOven, { steps: [bake] }).problems).toEqual([
+      'The "Baking" part of step "bake" used the oven, which this kitchen does not have. It was put on the counter.',
+    ])
+  })
+
+  it('does not report an overlap with a step that is already done', () => {
+    const clash: StepInput = { ...gravy, id: 'peas', label: 'Boil the peas', minutesBeforeCourse: 10 }
+    const done = { ...planned(), doneAt: { gravy: 13 * 60 + 50 } }
+    expect(addSteps(done, { steps: [clash] }).problems).toEqual([])
+  })
+
+  it('tells the model when two hands-on steps overlap', () => {
+    const clash: StepInput = { ...gravy, id: 'peas', label: 'Boil the peas', minutesBeforeCourse: 10 }
+    const result = addSteps(planned(), { steps: [clash] })
+    expect(result.ok).toBe(true)
+    expect(result.problems).toEqual(['"Make the gravy" and "Boil the peas" both need the cook at 13:50.'])
+  })
+
   it('keeps the cooking steps when the meal is set a second time', () => {
     const again = setMeal(planned(), { ...meal, guestsArrive: '12:45' })
     expect(again.view.guestsArrive).toBe('12:45')
