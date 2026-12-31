@@ -169,7 +169,7 @@ export function Landing({ createChat, goTo = (path) => window.location.assign(pa
             <div className="card-chart">
               <SampleChart moved={talk.moved} />
               <div className="cap">
-                <span>Sample plan: Christmas lunch for six</span>
+                <span>Example: Christmas lunch for six</span>
                 <b>Shaded: guests are here</b>
               </div>
             </div>
@@ -188,7 +188,7 @@ export function Landing({ createChat, goTo = (path) => window.location.assign(pa
           <div>
             <span className="n">Step 2</span>
             <h3>Get one chart</h3>
-            <p>Every recipe is broken into steps and lined up by oven, hob, counter and fridge, so nothing clashes.</p>
+            <p>Every recipe is broken into steps and lined up by oven, hob, counter and fridge, so you can see what happens when.</p>
           </div>
           <div>
             <span className="n">Step 3</span>

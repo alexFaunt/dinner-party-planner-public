@@ -120,5 +120,5 @@ if (import.meta.main) {
     console.error(`docs/prompt-history.md was written but is NOT safe to share:\n${problems.join('\n')}`)
     process.exit(1)
   }
-  console.log('Wrote docs/prompt-history.md. The privacy check passed. Read it before you commit it.')
+  console.log('Wrote docs/prompt-history.md. The privacy check passed. Read it before you make it public.')
 }

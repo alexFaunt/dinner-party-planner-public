@@ -1,4 +1,4 @@
-/** Sample answers to the opening questions. Used by the "try a sample" button and the tests. */
+/** Sample answers to the opening questions. Used by the "Use sample recipes" button and the tests. */
 export const SAMPLE_ANSWER = `Starter at 13:00, main at 14:00, pudding at 15:15. Guests arrive from 12:30.
 
 Leek and potato soup (starter): Slice 3 leeks and cube 2 potatoes (15 min). Soften the leeks in 30g butter for 5 minutes, add the potatoes and 1 litre of stock, then simmer for 25 minutes. Blend until smooth (5 min). Reheat gently for 10 minutes before serving.
