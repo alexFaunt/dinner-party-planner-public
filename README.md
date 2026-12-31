@@ -5,7 +5,7 @@ Paste your recipes and say when you want to eat. An AI model on Cloudflare Worke
 **This is a prototype.** It was built to show an AI application on Cloudflare, not to be used by real people. It has no login, no rate limits and a deliberately short system prompt. Everything left out is listed in [Not built](#not-built) at the bottom. For demonstration purposes only, not to be deployed.
 
 - Live demo: https://dinner-party-planner.sevenhandpoker.workers.dev
-- The demo runs on the Workers Free plan, which allows 10,000 Workers AI neurons a day. Building the sample plan was measured at 879. If the model stops answering, the day's allowance is used up. It resets at 00:00 UTC.
+- Workers AI gives 10,000 free neurons a day. Building the sample plan was measured at 879. The demo account also has a $1 a day spend cap on its AI Gateway. If the model stops answering, the allowance or the cap is used up. Both reset at 00:00 UTC.
 
 ## Try it with no Cloudflare account
 
@@ -104,7 +104,7 @@ This table is the roadmap.
 | What                                                    | Why it was skipped for the prototype                                                                               | When a real product adds it                                                            |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | Login and accounts                                      | The long random chat address is the only key. That is enough to show the idea.                                     | Before launch                                                                          |
-| Rate limiting, bot checks and usage caps                | The free plan stops by itself when the allowance runs out, so nothing can be billed.                               | Before launch, with the Workers rate limiting binding, Turnstile and AI Gateway limits |
+| Rate limiting, bot checks and per-chat usage caps       | On the free plan, calls stop when the allowance runs out. The demo account adds a $1 a day AI Gateway spend cap.   | Before launch, with the Workers rate limiting binding, Turnstile and AI Gateway limits |
 | Recipes from files, photos, PDFs and URLs               | Pasted text shows the planning. Reading other formats is a separate problem.                                       | Before launch                                                                          |
 | Prep on earlier days                                    | The chart covers the day of the meal only.                                                                         | Before launch                                                                          |
 | Code mode                                               | Small checked tool calls were enough for this size of plan.                                                        | After launch, in response to evals and session traces                                  |

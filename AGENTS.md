@@ -7,7 +7,7 @@ A prototype. Read `README.md` first. The "Not built" table at the bottom of the 
 - Use the `package.json` scripts. Never run `tsc`, `vitest`, `biome` or `playwright` by hand.
 - While working, run one test file: `npm run test:unit -- src/server/planEdits.test.ts`.
 - Chat object tests are named `*.workers.test.ts` and run with `npm run test:workers -- <file>`.
-- `npm run dev` calls real Workers AI and spends the free daily allowance. Use `npm run dev:recorded` unless you need the real model.
+- `npm run dev` calls real Workers AI and spends the daily allowance, then money up to the spend cap. Use `npm run dev:recorded` unless you need the real model.
 - `npm run record` also spends the allowance. Ask before running it.
 
 ## Tests

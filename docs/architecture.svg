@@ -25,7 +25,7 @@
   </defs>
 
   <rect class="zone" x="380" y="25" width="740" height="510" rx="10"/>
-  <text class="s" x="394" y="44">Cloudflare account, Workers Free plan, one deploy</text>
+  <text class="s" x="394" y="44">Cloudflare account, one deploy</text>
 
   <!-- Browser -->
   <rect class="bx" x="20" y="60" width="220" height="475" rx="8"/>
