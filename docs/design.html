@@ -92,6 +92,7 @@
     <table>
       <thead><tr><th>The design said</th><th>What was built</th><th>Why</th></tr></thead>
       <tbody>
+        <tr><td>No CI. The checks run by hand.</td><td>A GitHub Actions check runs <code>npm run check</code> on every pull request and must pass before a merge to <code>main</code>.</td><td>It is cheap, needs no Cloudflare login and makes no model call. Checks that cost a billed AI call are still skipped.</td></tr>
         <tr><td>The account stays on Workers Free, so spend cannot go above zero.</td><td>Workers Paid for one day, with a $1 a day spend cap on the AI Gateway. The demo was then taken down.</td><td>The free daily allowance ran out before the real model test. The cap can overshoot slightly and lets calls through if the gateway cannot read the spend.</td></tr>
         <tr><td>Every tool result reports hands-on steps that overlap.</td><td>Only <code>add_steps</code> reports them, as busy times the model is told not to fix. The tools close for the rest of the turn in which cooking starts, and a button press cannot rebuild the plan.</td><td>With the real model, Llama 3.3 used every round moving steps about and rebuilt the plan after starting.</td></tr>
         <tr><td>Wrangler and a <code>wrangler.jsonc</code> file for local dev and deploy.</td><td>The <code>cf</code> CLI and a <code>cloudflare.config.ts</code> file.</td><td>The current <code>@cloudflare/vite-plugin</code> no longer reads <code>wrangler.jsonc</code>.</td></tr>
@@ -314,7 +315,7 @@
         <tr><td>Choosing the model per task, or letting the user override it</td><td>One model set in config is enough to show the idea.</td><td>After launch, once evals can compare models</td></tr>
         <tr><td>Evals and an <code>/evals</code> folder</td><td>Tuning a prompt costs credits, and the tuned prompt is not public anyway.</td><td>Before launch</td></tr>
         <tr><td>The full system prompt</td><td>Kept private. The public one is short and says so.</td><td>Never in this public repo</td></tr>
-        <tr><td>CI/CD: GitHub Actions, checks on every PR, deploy on merge to main</td><td>One person, one deploy. The checks run by hand.</td><td>Before launch</td></tr>
+        <tr><td>Advanced CI checks, and deploy on merge to main</td><td>A GitHub Actions check runs <code>npm run check</code> on every pull request and must pass before a merge. We've skipped enforcing advanced CI checks such as running the consistency checker on PRs with a billed AI call, as it's only a prototype.</td><td>Before launch</td></tr>
         <tr><td>Monitoring and alerts</td><td>AI Gateway logs are enough to debug a demo.</td><td>Before launch, with Workers Logs, AI Gateway analytics and Cloudflare notifications</td></tr>
         <tr><td>Timers and push notifications</td><td>The page shows the time. Alarms add moving parts.</td><td>Before launch</td></tr>
         <tr><td>Billing and free credit per email</td><td>Needs auth first.</td><td>Before launch</td></tr>

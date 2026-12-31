@@ -28,6 +28,6 @@ A prototype. Read `README.md` first. The "Skipped for the prototype" table at th
 
 ## Before every commit
 
-1. `npm run check` passes.
+1. `npm run check` passes. GitHub Actions runs the same command on every pull request to `main`, and it must pass before merging.
 2. Code review: start a subagent that did not write the code. Ask it for logic bugs and drift from the README only. Give it the "Skipped for the prototype" table and tell it not to report anything on that table.
 3. Consistency check: run the `consistency-check` skill in `.claude/skills/consistency-check/` and fix what it reports.
