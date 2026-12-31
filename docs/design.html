@@ -337,7 +337,7 @@
   <h2>When a "Done" press calls the model</h2>
   <p>Every press is written into the chat, and the chat object saves the done time on the step itself. It then decides whether to call the model. The model is called only when the plan might need to change. A call does not have to change anything: the model can reply that the plan still holds.</p>
   <ul>
-    <li><strong>No model call:</strong> a prep step finished early or on time.</li>
+    <li><strong>No model call:</strong> a step that does not start or end cooking, resting or chilling, finished early or on time.</li>
     <li><strong>Model call:</strong> "need more time", always.</li>
     <li><strong>Model call:</strong> a step that starts or ends cooking, resting or chilling (into the oven, out of the oven) pressed more than 5 minutes early or late.</li>
     <li><strong>Model call:</strong> any step finished more than 5 minutes late.</li>

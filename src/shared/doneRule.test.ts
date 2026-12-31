@@ -6,11 +6,11 @@ describe('needsModel', () => {
     expect(needsModel({ kind: 'more-time', plannedEnd: 600, at: 600, isBoundary: false })).toBe(true)
   })
 
-  it('does not ask the model when a prep step is done on time', () => {
+  it('does not ask the model when a step that does not start or end cooking is done on time', () => {
     expect(needsModel({ kind: 'done', plannedEnd: 600, at: 603, isBoundary: false })).toBe(false)
   })
 
-  it('does not ask the model when a prep step is done early', () => {
+  it('does not ask the model when a step that does not start or end cooking is done early', () => {
     expect(needsModel({ kind: 'done', plannedEnd: 600, at: 540, isBoundary: false })).toBe(false)
   })
 
