@@ -111,7 +111,7 @@
         <li>You type "the turkey is 5.2kg". It goes over the WebSocket to your chat's object.</li>
         <li>The object saves the message and calls the model with: the system prompt, the tool list, a short summary of the current plan, and the recent messages.</li>
         <li>The model answers with a tool call, for example <code>update_step</code> with a longer roast time.</li>
-        <li>The tool checks the call against a zod schema, runs the scheduling engine to make sure the plan still works (no step before the step it waits for, oven not double booked), then saves the rows. If the check fails, the error goes back to the model to fix, up to a fixed number of rounds.</li>
+        <li>The tool checks the call against a zod schema, runs the scheduling engine to make sure the plan still works (for example, no step before the step it waits for), then saves the rows. If the check fails, the error goes back to the model to fix, up to a fixed number of rounds.</li>
         <li>The object pushes the new plan to the browser. The chart redraws. The reply streams into the chat.</li>
       </ol>
     </div>
@@ -313,7 +313,7 @@
     <li><strong>Session log:</strong> committed as your messages and my replies only.</li>
   </ul>
   <h2>When a "Done" press calls the model</h2>
-  <p>Every press is written into the chat. The model is called only when the plan might need to change. A call does not have to change anything: the model can reply that the plan still holds.</p>
+  <p>Every press is written into the chat, and the chat object saves the done time on the step itself. It then decides whether to call the model. The model is called only when the plan might need to change. A call does not have to change anything: the model can reply that the plan still holds.</p>
   <ul>
     <li><strong>No model call:</strong> a prep step finished early or on time.</li>
     <li><strong>Model call:</strong> "need more time", always.</li>
