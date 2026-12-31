@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinner party planner system design</title>
+<style>
+  /* Layout idea: one reading column, wide figures break out to the full page width. */
+  :root {
+    --paper: #f6f7f4;
+    --panel: #ffffff;
+    --ink: #1c2530;
+    --muted: #5d6875;
+    --line: #c9d0d6;
+    --pick: #0b7a63;
+    --pick-soft: #dff1ec;
+    --warn: #a8500a;
+    --warn-soft: #fbead9;
+    --body: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --paper: #151a20;
+      --panel: #1d242c;
+      --ink: #e6eaee;
+      --muted: #9aa5b1;
+      --line: #3a4551;
+      --pick: #4fc7ab;
+      --pick-soft: #17362f;
+      --warn: #f0a35a;
+      --warn-soft: #3a2a18;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); }
+  main { max-width: 1180px; margin: 0 auto; padding: 40px 20px 80px; display: flex; flex-direction: column; gap: 44px; }
+  section { display: flex; flex-direction: column; gap: 14px; }
+  .col { max-width: 70ch; }
+  h1 { font: 600 38px/1.15 var(--display); margin: 0; text-wrap: balance; }
+  h2 { font: 600 25px/1.2 var(--display); margin: 0; text-wrap: balance; }
+  h3 { font: 600 17px/1.3 var(--body); margin: 0; }
+  p, ul, ol { margin: 0; }
+  ul, ol { padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .lede { font-size: 18px; color: var(--muted); }
+  code { font: 0.88em var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; overflow-x: auto; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; max-width: 90ch; }
+  svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--ink); font-family: var(--body); }
+  svg.small { min-width: 0; }
+  img.diagram { display: block; width: 100%; min-width: 760px; height: auto; }
+  .two > * { min-width: 0; }
+  ul + h3 { margin-top: 14px; }
+  .bx { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
+  .in { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+  .zone { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+  .hl { fill: var(--pick-soft); stroke: var(--pick); stroke-width: 1.6; }
+  .hand { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.6; }
+  .t { fill: currentColor; font-size: 13px; font-weight: 600; }
+  .s { fill: var(--muted); font-size: 11.5px; }
+  .a { stroke: currentColor; stroke-width: 1.4; fill: none; }
+  .note { border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 6px 6px 0; }
+  .pick { border-left: 4px solid var(--pick); background: var(--pick-soft); padding: 12px 16px; border-radius: 0 6px 6px 0; }
+  .tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 720px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  td.win { background: var(--pick-soft); }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .pill.ok { color: var(--pick); border-color: var(--pick); }
+  .pill.warn { color: var(--warn); border-color: var(--warn); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .num { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+
+<section class="col">
+  <h1>Dinner party planner: system design</h1>
+  <p class="lede">A chat that turns your recipes into one timed cooking plan, drawn as a Gantt chart, and keeps adjusting it while you cook. This page fleshes out the first design, shows two alternatives, and says which one I would build.</p>
+  <p>Status: approved on 31 December 2026. Option B is the design to build. Every Cloudflare fact below was read from the Cloudflare docs today. Anything that is my own estimate says so.</p>
+</section>
+
+<section class="col">
+  <h2>What I found that shapes every option</h2>
+  <ol>
+    <li><strong>The model cannot rewrite the whole plan each turn.</strong> I measured the existing 46-step plan: about 7,200 tokens. Llama 3.3 on Workers AI has a 24,000 token context window, and the free daily allowance pays for roughly 49,000 output tokens (my arithmetic from the price list). Rewriting the plan on every chat message would use the day's allowance in about seven messages. So in every option the model makes <em>small edits through tool calls</em> (add steps, change a step, move a course time), and sees a short summary of the plan (about 1,700 tokens for 46 steps), not the full data.</li>
+    <li><strong>The model does no clock maths.</strong> The scheduling engine from the existing repo (<code>engine.ts</code>, already unit tested) works out every start time. The model only says what the steps are and what depends on what. A smaller model like Llama is far more reliable this way.</li>
+    <li><strong>On the Workers Free plan, AI calls stop at the daily cap. They do not bill.</strong> The docs say: "10,000 Neurons per day at no charge" and past that "further operations will fail with an error". That is our cost ceiling: zero. The price is that a busy day can exhaust the demo, which is why the "deploy it yourself" README matters.</li>
+    <li><strong>Workers AI has no local simulator.</strong> Every real model call in development spends allowance. So the model call sits behind one small interface with two versions: the real one, and one that replays recorded answers. Tests and Playwright use the recorded one.</li>
+    <li><strong>Some package names have changed recently.</strong> <code>workers-ai-provider</code> is deprecated in favour of <code>createAI</code> from <code>agents/models/ai-sdk</code>. <code>AIChatAgent</code> now lives in <code>@cloudflare/ai-chat</code>. New projects are told to start with Workers, not Pages.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Recommended: your design, built on Cloudflare's Agents SDK (Option B)</h2>
+  <p class="col">This is the design you described: one Durable Object per chat, holding the chat and the plan in its own SQLite database. The difference from building it by hand is that the Agents SDK supplies the plumbing (saving messages, the WebSocket, streaming replies, pushing state to the browser), so the code we write is nearly all product: the tools, the plan tables and the chart.</p>
+  <figure>
+    <img class="diagram" src="architecture.svg" alt="The browser talks over one WebSocket, through a Worker, to a Durable Object per chat. The object runs the chat loop, checks and saves plan edits, and calls the model on Workers AI through AI Gateway.">
+    <figcaption>The whole system. The green box is where the product lives: one object per chat owns that chat's messages and plan, so there is no shared database and no locking to think about. The browser draws the chart from the plan rows it is sent. One clock in the browser moves the "now" line and stamps every message, so the model always knows what time you said something.</figcaption>
+  </figure>
+
+  <div class="two">
+    <div class="col">
+      <h3>One chat turn, step by step</h3>
+      <ol>
+        <li>You type "the turkey is 5.2kg". It goes over the WebSocket to your chat's object.</li>
+        <li>The object saves the message and calls the model with: the system prompt, the tool list, a short summary of the current plan, and the recent messages.</li>
+        <li>The model answers with a tool call, for example <code>update_step</code> with a longer roast time.</li>
+        <li>The tool checks the call against a zod schema, runs the scheduling engine to make sure the plan still works (no step before the step it waits for, oven not double booked), then saves the rows. If the check fails, the error goes back to the model to fix, up to a fixed number of rounds.</li>
+        <li>The object pushes the new plan to the browser. The chart redraws. The reply streams into the chat.</li>
+      </ol>
+    </div>
+    <div class="col">
+      <h3>How it meets the four things Cloudflare asked for</h3>
+      <ul>
+        <li><strong>LLM:</strong> Llama 3.3 70B or Gemma 4 on Workers AI, using tool calling.</li>
+        <li><strong>Workflow / coordination:</strong> the Durable Object coordinates each chat: it orders messages, runs the tool loop and is the single writer of the plan.</li>
+        <li><strong>User input via chat:</strong> React chat on Workers static assets, over a WebSocket.</li>
+        <li><strong>Memory or state:</strong> chat history and the structured plan in the object's SQLite storage. Open the link on another device and it is all there.</li>
+      </ul>
+      <h3>Scope limits</h3>
+      <ul>
+        <li>Recipes are pasted as text only.</li>
+        <li>The chart covers the day of the meal only. Anything done on an earlier day is not on it.</li>
+        <li>The full list of what is skipped, and why, is at the bottom of this page.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The two alternatives</h2>
+  <div class="two">
+    <figure>
+      <svg class="small" viewBox="0 0 560 230" role="img" aria-label="Option A: same shape as the recommended design, but the WebSocket protocol, the tool loop and message storage are code we write by hand.">
+        <text class="t" x="10" y="20">Option A: the same design, built by hand</text>
+        <rect class="bx" x="10" y="40" width="90" height="50" rx="6"/><text class="t" x="22" y="70">Browser</text>
+        <rect class="bx" x="140" y="40" width="90" height="50" rx="6"/><text class="t" x="152" y="70">Worker</text>
+        <rect class="bx" x="270" y="40" width="280" height="170" rx="6"/><text class="t" x="282" y="62">Durable Object (plain)</text>
+        <rect class="hand" x="282" y="74" width="256" height="28" rx="5"/><text class="s" x="292" y="92">our own WebSocket message format</text>
+        <rect class="hand" x="282" y="108" width="256" height="28" rx="5"/><text class="s" x="292" y="126">our own tool loop on env.AI.run()</text>
+        <rect class="hand" x="282" y="142" width="256" height="28" rx="5"/><text class="s" x="292" y="160">our own message tables and streaming</text>
+        <rect class="in" x="282" y="176" width="256" height="26" rx="5"/><text class="s" x="292" y="193">plan tools, engine, SQLite (same as B)</text>
+        <path class="a" d="M100 65 H140" marker-end="url(#ar)" marker-start="url(#ar)"/>
+        <path class="a" d="M230 65 H270" marker-end="url(#ar)" marker-start="url(#ar)"/>
+        <rect class="bx" x="10" y="150" width="220" height="50" rx="6"/><text class="t" x="22" y="172">Workers AI</text><text class="s" x="22" y="188">called directly, no SDK</text>
+        <path class="a" d="M270 175 H230" marker-end="url(#ar)" marker-start="url(#ar)"/>
+      </svg>
+      <figcaption>Orange is plumbing we would write and test ourselves. In Option B the SDK provides those three boxes. Everything else is identical.</figcaption>
+    </figure>
+    <figure>
+      <svg class="small" viewBox="0 0 560 230" role="img" aria-label="Option C: no Durable Object. A stateless Worker stores everything in a D1 database and starts a Workflow that calls the model in steps. The browser polls for results.">
+        <text class="t" x="10" y="20">Option C: Workflow pipeline with a D1 database</text>
+        <rect class="bx" x="10" y="40" width="90" height="50" rx="6"/><text class="t" x="22" y="70">Browser</text>
+        <rect class="bx" x="150" y="40" width="100" height="50" rx="6"/><text class="t" x="162" y="62">Worker</text><text class="s" x="162" y="78">stateless</text>
+        <path class="a" d="M100 58 H150" marker-end="url(#ar)"/>
+        <path class="a" d="M150 76 H100" marker-end="url(#ar)"/>
+        <text class="s" x="10" y="108">HTTP, then polls every few seconds</text>
+        <rect class="hand" x="300" y="40" width="250" height="110" rx="6"/><text class="t" x="312" y="62">Workflow (one run per message)</text>
+        <text class="s" x="312" y="82">step 1: break down each recipe</text>
+        <text class="s" x="312" y="98">step 2: merge into one plan</text>
+        <text class="s" x="312" y="114">step 3: check, retry if wrong</text>
+        <text class="s" x="312" y="130">step 4: save result</text>
+        <path class="a" d="M250 65 H300" marker-end="url(#ar)"/>
+        <rect class="hand" x="150" y="160" width="100" height="50" rx="6"/><text class="t" x="162" y="182">D1</text><text class="s" x="162" y="198">all chats</text>
+        <path class="a" d="M200 90 V160" marker-end="url(#ar)" marker-start="url(#ar)"/>
+        <path class="a" d="M300 185 H250" marker-end="url(#ar)"/>
+        <rect class="bx" x="300" y="165" width="250" height="45" rx="6"/><text class="t" x="312" y="192">Workers AI</text>
+        <path class="a" d="M425 150 V165" marker-end="url(#ar)" marker-start="url(#ar)"/>
+      </svg>
+      <figcaption>Orange is what differs. State moves from one object per chat to one shared database, a Workflow replaces the in-object tool loop, and the browser polls because nothing holds a socket open.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>How the three compare</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>What we care about</th><th>A: built by hand</th><th>B: Agents SDK</th><th>C: Workflow + D1</th></tr></thead>
+      <tbody>
+        <tr><td>Running cost</td><td>Free. Same model calls as B.</td><td class="win">Free. Same model calls as A.</td><td>Free, but more model calls per message (one per step), so the daily allowance runs out sooner.</td></tr>
+        <tr><td>Small, readable repo</td><td>Largest. Socket protocol, streaming and reconnects are ours to write and test.</td><td class="win">Smallest. Nearly all our code is product code.</td><td>Middle. Simple pieces, but three places to follow one message through.</td></tr>
+        <tr><td>Live chart updates while cooking</td><td>Yes, over the socket.</td><td class="win">Yes, built in.</td><td>Polling only. Feels slower at the moment it matters most.</td></tr>
+        <tr><td>Uses Cloudflare the way Cloudflare suggests</td><td>Good, but re-builds what their SDK ships.</td><td class="win">Best. This is the pattern their docs lead with for chat apps.</td><td>Good use of Workflows, but it skips Durable Objects, which fit "one chat, one state" best.</td></tr>
+        <tr><td>What you learn about Workers AI</td><td class="win">Most. You see every raw request and response.</td><td>Good, through one layer (the AI SDK). The code tour will show the raw calls underneath.</td><td>Good. Raw calls, split across steps.</td></tr>
+        <tr><td>Time to submit</td><td>Slowest.</td><td class="win">Fastest, with one risk (below).</td><td>Middle.</td></tr>
+        <tr><td>Main risk</td><td>Bugs in hand-written streaming and reconnect code.</td><td>The SDK packages are new and changing. I will read their current docs as I build, not work from memory.</td><td>A chat edit during cooking has to wait for a whole Workflow run.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pick col">
+    <strong>Verdict: build Option B.</strong> It is your original design with the least code, the live updates the cooking view needs, and the pattern Cloudflare's own docs recommend. Option A teaches the most about the raw API but spends the time on plumbing. Option C adds a Workflow where there is no long-running job for it to manage, and loses the live socket.
+  </div>
+  <p class="col"><strong>Where a Workflow would earn its place later (roadmap):</strong> reading recipes from URLs, photos and PDFs. That is a real multi-step job (fetch, convert, extract, check, retry) that can take a minute and should survive a failure half way. The Agents SDK can start a Workflow from the chat object with <code>this.runWorkflow()</code> and hear back through <code>onWorkflowComplete</code>, so Option B grows into this without a rewrite.</p>
+</section>
+
+<section>
+  <h2>Every technology in the recommended design</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Technology</th><th>What it does here</th><th>Cost on the free plan</th></tr></thead>
+      <tbody>
+        <tr><td>Cloudflare Workers</td><td>Serves the app, creates chats, routes each socket to its object.</td><td>100,000 requests a day</td></tr>
+        <tr><td>Workers static assets + <code>@cloudflare/vite-plugin</code></td><td>Hosts the built React app from the same Worker. Replaces Pages for new projects.</td><td>Free, not counted</td></tr>
+        <tr><td>Durable Objects (SQLite-backed)</td><td>One per chat. Holds messages and plan, runs the chat loop.</td><td>Included. 100,000 rows written a day across all chats</td></tr>
+        <tr><td>Agents SDK: <code>agents</code>, <code>@cloudflare/ai-chat</code></td><td><code>AIChatAgent</code> on the server, <code>useAgentChat</code> and <code>useAgent</code> in React.</td><td>Open source library</td></tr>
+        <tr><td>Workers AI</td><td>The model, set once in config. Llama 3.3 70B (<code>@cf/meta/llama-3.3-70b-instruct-fp8-fast</code>) or Gemma 4 26B (<code>@cf/google/gemma-4-26b-a4b-it</code>), picked after one real run of each.</td><td>10,000 neurons a day, then calls fail</td></tr>
+        <tr><td>Vercel AI SDK (<code>ai</code>) + <code>createAI</code></td><td>Runs the tool-calling loop and streams text. <code>createAI</code> connects it to the Workers AI binding.</td><td>Open source library</td></tr>
+        <tr><td>AI Gateway</td><td>Logs every model call and shows usage. Our light observability.</td><td>Free core features</td></tr>
+        
+        <tr><td>React 19, Vite, TypeScript, zod, Biome</td><td>Same stack as the existing repo, so the engine and timeline components copy across.</td><td>n/a</td></tr>
+        <tr><td>Vitest + <code>@cloudflare/vitest-plugin</code></td><td>Unit tests that run inside the Workers runtime, including the Durable Object.</td><td>n/a</td></tr>
+        <tr><td>Playwright</td><td>End-to-end tests against the local dev server, using recorded model answers.</td><td>n/a</td></tr>
+        <tr><td>Wrangler</td><td>Local dev and deploy.</td><td>n/a</td></tr>
+      </tbody>
+    </table>
+  </div>
+  
+</section>
+
+<section class="col">
+  <h2>How a chat starts and how cooking works</h2>
+  <ul>
+    <li><strong>Opening questions.</strong> A new chat already shows three questions, with no model call: roughly when do you want to serve each course, when do guests start to arrive, and what are your recipes (pasted as text).</li>
+    <li><strong>One clock.</strong> A single clock in the browser moves the "now" line, shows the time next to the Send button, and stamps every message. The chat loop puts that time in front of the model, so "I've only just put the beans on" means a known minute. The clock can be set by hand, so a reviewer can try cooking mode at any time of day.</li>
+    <li><strong>The step under the "now" line opens up</strong> to show its full instructions. Which layout does this best is what the three UI options will test.</li>
+    <li><strong>"Done" and "need more time" go through the chat.</strong> The buttons post a message such as <code>[Remove turkey](step 12) done at 14:32</code>. The model updates the plan with the same tools it uses for any other edit. The engine's own event handling is not used for this. The rule for which presses call the model is at the bottom of this page.</li>
+  </ul>
+</section>
+
+<section class="col">
+  <h2>Cost guard</h2>
+  <ul>
+    <li>The account stays on Workers Free, so the hard ceiling is zero spend. Past 10,000 neurons a day, model calls fail until midnight UTC.</li>
+    <li>Each turn is capped at a fixed number of tool rounds, so a confused model cannot loop.</li>
+    <li>No rate limiting and no per-chat cap. Both are on the skipped list.</li>
+    <li>My estimate, to be measured in the first build task: building a plan from three recipes costs about 1,500 neurons on Llama 3.3, and each later chat turn 140 to 400.</li>
+  </ul>
+</section>
+
+<section class="col">
+  <h2>Testing approach</h2>
+  <ul>
+    <li><strong>Engine and tools:</strong> Vitest unit tests, each next to the file it tests.</li>
+    <li><strong>Durable Object:</strong> Vitest inside the Workers runtime, against real SQLite storage.</li>
+    <li><strong>Model:</strong> one small interface, two versions. The recorded version replays answers captured once from the real model. No library is mocked.</li>
+    <li><strong>End to end:</strong> Playwright drives landing page, chat, chart and cooking mode using the recorded model and a fixed clock. Costs nothing to run.</li>
+  </ul>
+</section>
+
+<section class="col">
+  <h2>Repo shape</h2>
+  <p>The repo's first job is the job application, so it must be quick to read and quick to run.</p>
+  <ul>
+    <li><code>/src</code> code, with unit tests beside the files they test. <code>/docs</code> this design, the architecture diagram, the repo tour, the skipped list and the prompt history. <code>/e2e-tests</code> Playwright suites. <code>/scripts</code> dev scripts.</li>
+    <li><strong>One command each:</strong> <code>npm run init</code> to set up, <code>npm run dev</code> to run, <code>npm run tour</code> to open the repo tour.</li>
+    <li><strong>Repo tour:</strong> one HTML page, about one side of A4. What the product is, the architecture diagram (loaded from <code>docs/architecture.svg</code>, not copied), how it meets the brief, a clear "this is a prototype" notice, and a pointer to the skipped list.</li>
+    <li><strong>Copied engine:</strong> <code>engine.ts</code> carries a notice at the top that it was taken from another experiment and contains bugs and bloat.</li>
+    <li><strong>System prompt:</strong> a short public prompt that says further rules have been removed.</li>
+    <li><strong>Prompt history:</strong> a script strips the session log down to your messages and my replies, with every tool call and system note removed. You check the result before it is committed.</li>
+  </ul>
+  <h3>Two quality checks before every commit</h3>
+  <ul>
+    <li><strong>Fixed check</strong> (<code>npm run check</code>): type check, Biome lint and format, all tests.</li>
+    <li><strong>Judgement check</strong>, in two parts:
+      <ul>
+        <li><em>Code review.</em> A light pass. The reviewer is given the skipped list and told this is a prototype, so it looks for logic bugs and drift from our stated goals, not missing auth.</li>
+        <li><em>Consistency check.</em> A skill kept in this repo with its rules, because it names this repo's folders and it is part of the demo. Numbered, versioned rules, for example "1.1 names and wording match across docs, code and tests" and "2.1 the e2e tests cover what the docs claim". The committing agent starts a checker agent. The checker starts a second agent that applies the rules and tags each finding with the rule behind it. The checker then drops trivial and wrong findings and reports only what needs action. Findings use a fixed response schema.</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section>
+  <h2>Skipped for the prototype</h2>
+  <p class="col">This list becomes a table at the bottom of the README. The aim is a small repo that is easy to review, not a full product.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Skipped</th><th>Why, for the prototype</th><th>When in a real product</th></tr></thead>
+      <tbody>
+        <tr><td>Login and accounts</td><td>The chat link is the key. Auth would double the code a reviewer has to read.</td><td>Before launch</td></tr>
+        <tr><td>Rate limiting, bot checks, per-chat usage caps</td><td>The free plan cannot bill, so the risk is only an exhausted demo.</td><td>Before launch</td></tr>
+        <tr><td>Recipes from files, photos, PDFs and URLs</td><td>Needs upload, storage and fetching. Hosting strangers' uploads without auth is a risk.</td><td>Before launch. It is a core feature</td></tr>
+        <tr><td>Prep on earlier days</td><td>Keeps the chart to one day and the scope small.</td><td>Before launch</td></tr>
+        <tr><td>Code mode: the model writes one small program in place of a chain of tool calls</td><td>The more modern approach, but overkill at this size.</td><td>After launch, when evals and session traces show tool chains are the weak point</td></tr>
+        <tr><td>Choosing the model per task, or letting the user override it</td><td>One model set in config is enough to show the idea.</td><td>After launch</td></tr>
+        <tr><td>Evals and an <code>/evals</code> folder</td><td>Tuning a prompt costs credits, and the tuned prompt is not public anyway.</td><td>Before launch, then ongoing</td></tr>
+        <tr><td>The full system prompt</td><td>Kept private. The public one is short and says so.</td><td>Already exists privately</td></tr>
+        <tr><td>CI/CD: GitHub Actions, checks on every PR, deploy on merge to main</td><td>One person, one deploy. The checks run by hand.</td><td>Day one of a real project</td></tr>
+        <tr><td>Monitoring and alerts</td><td>AI Gateway logs are enough to debug a demo.</td><td>Before launch: Workers Logs, Analytics Engine, alerts</td></tr>
+        <tr><td>Timers and push notifications</td><td>The page shows the time. Alarms add moving parts.</td><td>Before launch</td></tr>
+        <tr><td>Billing and free credit per email</td><td>Needs auth first.</td><td>At launch</td></tr>
+        <tr><td>Cleaning up the copied scheduling engine</td><td>It works well enough and is already tested.</td><td>Before launch</td></tr>
+        <tr><td>Improving the consistency rules over time</td><td>The first set of rules shows the method.</td><td>Ongoing</td></tr>
+        <tr><td>Scale and throughput work</td><td>One object per chat is simple and consistent.</td><td>When usage needs it</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="col">
+  <h2>Decisions made</h2>
+  <ul>
+    <li><strong>Design:</strong> Option B.</li>
+    <li><strong>Model:</strong> one model set in config. Llama 3.3 and Gemma 4 each get one real run on the same recipes at the start of the build, and the better one stays.</li>
+    <li><strong>Account:</strong> Workers Free, and it stays there.</li>
+    <li><strong>Session log:</strong> committed as your messages and my replies only.</li>
+  </ul>
+  <h2>When a "Done" press calls the model</h2>
+  <p>Every press is written into the chat. The model is called only when the plan might need to change. A call does not have to change anything: the model can reply that the plan still holds.</p>
+  <ul>
+    <li><strong>No model call:</strong> a prep step finished early or on time.</li>
+    <li><strong>Model call:</strong> "need more time", always.</li>
+    <li><strong>Model call:</strong> a step that starts or ends cooking, resting or chilling (into the oven, out of the oven) pressed more than 5 minutes early or late.</li>
+    <li><strong>Model call:</strong> any step finished more than 5 minutes late.</li>
+    <li><strong>If the rule is unsure, call the model.</strong></li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

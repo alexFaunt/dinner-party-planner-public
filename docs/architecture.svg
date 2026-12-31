@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 560" role="img" aria-label="The browser talks over one WebSocket, through a Worker, to a Durable Object per chat. The object runs the chat loop, checks and saves plan edits, and calls the model on Workers AI through AI Gateway.">
+  <style>
+    svg { color: #1c2530; font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+    .bx { fill: #f6f7f4; stroke: #c9d0d6; stroke-width: 1.5; }
+    .in { fill: #ffffff; stroke: #c9d0d6; stroke-width: 1.2; }
+    .zone { fill: none; stroke: #5d6875; stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .hl { fill: #dff1ec; stroke: #0b7a63; stroke-width: 1.6; }
+    .t { fill: #1c2530; font-size: 13px; font-weight: 600; }
+    .s { fill: #5d6875; font-size: 11.5px; }
+    .a { stroke: #1c2530; stroke-width: 1.4; fill: none; }
+    .h { fill: #1c2530; }
+    @media (prefers-color-scheme: dark) {
+      .bx { fill: #151a20; stroke: #3a4551; }
+      .in { fill: #1d242c; stroke: #3a4551; }
+      .zone { stroke: #9aa5b1; }
+      .hl { fill: #17362f; stroke: #4fc7ab; }
+      .t { fill: #e6eaee; }
+      .s { fill: #9aa5b1; }
+      .a { stroke: #e6eaee; }
+      .h { fill: #e6eaee; }
+    }
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="h" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="zone" x="380" y="25" width="740" height="510" rx="10"/>
+  <text class="s" x="394" y="44">Cloudflare account, Workers Free plan, one deploy</text>
+
+  <!-- Browser -->
+  <rect class="bx" x="20" y="60" width="220" height="475" rx="8"/>
+  <text class="t" x="34" y="84">Browser (React app)</text>
+  <rect class="in" x="34" y="100" width="192" height="90" rx="6"/>
+  <text class="t" x="46" y="124">Landing page</text>
+  <text class="s" x="46" y="142">explains the product</text>
+  <text class="s" x="46" y="158">"Start chat" button</text>
+  <rect class="in" x="34" y="210" width="192" height="76" rx="6"/>
+  <text class="t" x="46" y="234">Chat panel</text>
+  <text class="s" x="46" y="252">useAgentChat hook</text>
+  <text class="s" x="46" y="268">shows the time by Send</text>
+  <rect class="in" x="34" y="306" width="192" height="106" rx="6"/>
+  <text class="t" x="46" y="330">Gantt panel</text>
+  <text class="s" x="46" y="348">useAgent hook + engine.ts</text>
+  <text class="s" x="46" y="364">"Done" and "more time"</text>
+  <text class="s" x="46" y="380">buttons post a chat message</text>
+  <text class="s" x="46" y="396">"now" line</text>
+  <rect class="hl" x="34" y="432" width="192" height="88" rx="6"/>
+  <text class="t" x="46" y="456">One clock</text>
+  <text class="s" x="46" y="474">moves the "now" line and</text>
+  <text class="s" x="46" y="490">time-stamps every message,</text>
+  <text class="s" x="46" y="506">so chat and chart agree</text>
+
+  <!-- Worker -->
+  <rect class="bx" x="400" y="60" width="200" height="340" rx="8"/>
+  <text class="t" x="414" y="84">Worker</text>
+  <rect class="in" x="414" y="100" width="172" height="40" rx="6"/>
+  <text class="t" x="426" y="125">Static assets</text>
+  <rect class="in" x="414" y="150" width="172" height="40" rx="6"/>
+  <text class="t" x="426" y="168">New chat API</text>
+  <text class="s" x="426" y="183">makes a long random id</text>
+  <rect class="in" x="414" y="210" width="172" height="170" rx="6"/>
+  <text class="t" x="426" y="234">Agent router</text>
+  <text class="s" x="426" y="254">/agents/planner/&lt;chat id&gt;</text>
+  <text class="s" x="426" y="270">finds that chat's object</text>
+  <text class="s" x="426" y="286">and hands over the socket</text>
+  <text class="s" x="426" y="318">The chat id in the link</text>
+  <text class="s" x="426" y="334">is the only access check</text>
+  <text class="s" x="426" y="350">(no auth in the prototype)</text>
+
+  <path class="a" d="M400 120 H240" marker-end="url(#ar)"/>
+  <text class="s" x="320" y="113" text-anchor="middle">page + JavaScript</text>
+  <path class="a" d="M240 170 H414" marker-end="url(#ar)"/>
+  <text class="s" x="320" y="163" text-anchor="middle">create chat, get id</text>
+  <path class="a" d="M240 248 H414" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text class="s" x="320" y="241" text-anchor="middle">timed messages, reply</text>
+  <path class="a" d="M414 350 H240" marker-end="url(#ar)"/>
+  <text class="s" x="320" y="343" text-anchor="middle">plan changed</text>
+  <text class="s" x="320" y="288" text-anchor="middle">one WebSocket</text>
+  <text class="s" x="320" y="302" text-anchor="middle">carries both</text>
+
+  <!-- Durable Object -->
+  <rect class="hl" x="660" y="60" width="460" height="340" rx="8"/>
+  <text class="t" x="674" y="84">Durable Object: PlannerAgent, one per chat</text>
+  <rect class="in" x="680" y="100" width="180" height="70" rx="6"/>
+  <text class="t" x="692" y="124">Chat loop</text>
+  <text class="s" x="692" y="142">AIChatAgent.onChatMessage</text>
+  <text class="s" x="692" y="158">streamText, capped rounds</text>
+  <rect class="in" x="920" y="100" width="180" height="70" rx="6"/>
+  <text class="t" x="932" y="124">Plan tools</text>
+  <text class="s" x="932" y="142">add, change, remove steps</text>
+  <text class="s" x="932" y="158">each call checked with zod</text>
+  <rect class="in" x="920" y="200" width="180" height="55" rx="6"/>
+  <text class="t" x="932" y="223">Scheduling engine</text>
+  <text class="s" x="932" y="241">engine.ts, shared with browser</text>
+  <rect class="in" x="920" y="285" width="180" height="100" rx="6"/>
+  <text class="t" x="932" y="308">SQLite (inside the object)</text>
+  <text class="s" x="932" y="327">messages</text>
+  <text class="s" x="932" y="343">plan, courses, areas, dishes</text>
+  <text class="s" x="932" y="359">steps</text>
+
+  <path class="a" d="M586 295 H630 V135 H680" marker-end="url(#ar)" marker-start="url(#ar)"/>
+  <path class="a" d="M860 135 H920" marker-end="url(#ar)"/>
+  <text class="s" x="890" y="127" text-anchor="middle">tool calls</text>
+  <path class="a" d="M1010 170 V200" marker-end="url(#ar)"/>
+  <text class="s" x="1002" y="190" text-anchor="end">check times</text>
+  <path class="a" d="M1010 255 V285" marker-end="url(#ar)"/>
+  <text class="s" x="1002" y="275" text-anchor="end">save rows</text>
+  <path class="a" d="M820 170 V335 H920" marker-end="url(#ar)"/>
+  <text class="s" x="870" y="328" text-anchor="middle">save messages</text>
+  <path class="a" d="M730 170 V450" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text class="s" x="740" y="422">down: prompt, tools, plan summary, time</text>
+  <text class="s" x="740" y="438">up: text and tool calls</text>
+
+  <!-- AI -->
+  <rect class="bx" x="680" y="450" width="180" height="60" rx="8"/>
+  <text class="t" x="692" y="474">AI Gateway</text>
+  <text class="s" x="692" y="492">logs and usage</text>
+  <rect class="bx" x="920" y="450" width="180" height="60" rx="8"/>
+  <text class="t" x="932" y="474">Workers AI</text>
+  <text class="s" x="932" y="492">one model, set in config</text>
+  <path class="a" d="M860 480 H920" marker-end="url(#ar)"/>
+</svg>
