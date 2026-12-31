@@ -108,6 +108,16 @@ describe('setMeal', () => {
     expect(addSteps(done, { steps: [clash] }).problems).toEqual([])
   })
 
+  it('lists only the first three overlaps', () => {
+    const at = (id: string): StepInput => ({ ...gravy, id, label: id, minutesBeforeCourse: 15 })
+    const result = addSteps(planned(), { steps: [at('a'), at('b'), at('c')] })
+    expect(result.problems).toEqual([
+      '"Make the gravy" and "a" both need the cook at 13:45.',
+      '"Make the gravy" and "b" both need the cook at 13:45.',
+      '"Make the gravy" and "c" both need the cook at 13:45.',
+    ])
+  })
+
   it('tells the model when two hands-on steps overlap', () => {
     const clash: StepInput = { ...gravy, id: 'peas', label: 'Boil the peas', minutesBeforeCourse: 10 }
     const result = addSteps(planned(), { steps: [clash] })
@@ -182,6 +192,18 @@ describe('addSteps', () => {
     }
     const result = addSteps(setMeal(EMPTY_VIEW, meal).view, { steps: [roast] })
     expect(startOf(result.view, 'serve-main')).toBe(14 * 60)
+  })
+
+  it('draws something that cooks until serving up to the course time, even past its minutes', () => {
+    const roast: StepInput = {
+      ...gravy,
+      id: 'roast',
+      minutesBeforeCourse: 90,
+      then: { kind: 'cook', label: 'Roasting', min: 40, area: 'oven', until: 'serve-main' },
+    }
+    const view = addSteps(setMeal(EMPTY_VIEW, meal).view, { steps: [roast] }).view
+    const timed = view.plan ? timeSteps(view.plan).find((item) => item.step.id === 'roast') : undefined
+    expect([timed?.workEnd, timed?.thenEnd]).toEqual([12 * 60 + 40, 14 * 60])
   })
 
   it('keeps a cook that names no ending step as a timed wait', () => {

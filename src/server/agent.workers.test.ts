@@ -97,6 +97,21 @@ describe('building the plan by chat', () => {
   })
 })
 
+describe('kitchen areas', () => {
+  it('keeps only the areas the model saved, so the chart gets a lane for each', async () => {
+    const chat = await openTestChat('no-fridge')
+    await chat.say('Main at 14:00, roast chicken. Guests arrive at 12:30. I have no fridge. Recipes to follow.', NINE)
+    expect(chat.view()?.plan?.areas.map((area) => area.name)).toEqual(['Oven', 'Hob', 'Counter'])
+    chat.close()
+  })
+
+  it('draws the roast potatoes of the sample plan up to the main course', async () => {
+    const chat = await chatWithPlan('potatoes')
+    expect(step(chat, 'roast-potatoes-roast')?.thenEnd).toBe(14 * 60)
+    chat.close()
+  })
+})
+
 describe('logging', () => {
   it('logs one line for each model round', async () => {
     const log = vi.spyOn(console, 'log')

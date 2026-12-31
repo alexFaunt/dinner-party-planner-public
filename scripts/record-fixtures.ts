@@ -1,9 +1,10 @@
 // Records real model replies from a running `npm run dev`, so tests can replay them for free.
 // Usage: node scripts/record-fixtures.ts [base url] [--script-only]
 // With --script-only it writes nothing. Against a real-model app that is a smoke test and costs neurons.
-import { copyFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { z } from 'zod'
 import { courseTimes, timeSteps } from '../src/shared/plan.ts'
 import { SAMPLE_ANSWER, SAMPLE_EDIT, SAMPLE_START } from '../src/shared/sample.ts'
 import { type ChatClient, type ChatMessage, openChat } from './chatClient.ts'
@@ -53,7 +54,11 @@ function clock(text: string): number {
 }
 
 const chat = await openChat(base)
-const replies: Record<string, { source: string; rounds: Round[] }> = {}
+const savedFile = z.object({ replies: z.record(z.string(), z.object({ source: z.string(), rounds: z.array(z.custom<Round>()) })) })
+// Typed turns this script does not record are kept. Old button presses are dropped, as their step ids may change.
+const replies: Record<string, { source: string; rounds: Round[] }> = Object.fromEntries(
+  Object.entries(savedFile.parse(JSON.parse(readFileSync(OUT_FILE, 'utf8'))).replies).filter(([text]) => !text.startsWith('[')),
+)
 
 const ABOUT =
   'Model replies that tests and the recorded dev mode replay, so they never call Workers AI. Each turn says where it came from. Re-record with: npm run record'

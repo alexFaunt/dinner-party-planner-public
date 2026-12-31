@@ -250,7 +250,7 @@
   <ul>
     <li><strong>Opening questions.</strong> A new chat already shows three questions, with no model call: roughly when do you want to serve each course, when do guests start to arrive, and what are your recipes (pasted as text).</li>
     <li><strong>One clock.</strong> A single clock in the browser moves the "now" line, shows the time next to the Send button, and stamps every message. The chat loop puts that time in front of the model, so "I've only just put the beans on" means a known minute. The clock can be set by hand, so a reviewer can try cooking mode at any time of day.</li>
-    <li><strong>The step under the "now" line opens up</strong> to show its full instructions. Which layout does this best is what the three UI options will test.</li>
+    <li><strong>The step under the "now" line opens up</strong> to show its full instructions.</li>
     <li><strong>"Done" and "need more time" go through the chat.</strong> Each press calls the chat object, which saves a message such as <code>[Remove turkey](step 12) done at 14:32</code>. The model updates the plan with the same tools it uses for any other edit. The engine's own event handling is not used for this. The rule for which presses call the model is at the bottom of this page.</li>
   </ul>
 </section>
