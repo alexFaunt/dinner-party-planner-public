@@ -33,21 +33,21 @@ The first model call makes an AI Gateway called `default` in your account. Model
 
 ## Commands
 
-| Command                                 | What it does                                                                                                                                       |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run init`                          | Installs packages and the test browser, writes the worker types, checks the Cloudflare login, and says what is missing.                            |
-| `npm run dev`                           | Runs the app locally against real Workers AI. Needs a login.                                                                                       |
-| `npm run dev:recorded`                  | Runs the app locally with saved model answers. Needs no account.                                                                                   |
-| `npm run check`                         | Type check, lint and format check, and every test. Run it before each commit.                                                                      |
-| `npm run test:unit`                     | Unit tests and React component tests. Add a path to run one file.                                                                                  |
-| `npm run test:workers`                  | Tests of the chat object, run inside the Workers runtime.                                                                                          |
-| `npm run test:e2e`                      | Playwright tests of the whole app in a browser.                                                                                                    |
-| `npm run format`                        | Fixes formatting and lint problems that can be fixed.                                                                                              |
-| `npm run deploy`                        | Builds and deploys.                                                                                                                                |
-| `npm run tour`                          | Opens `docs/tour.html`, a one page explanation of the repo.                                                                                        |
-| `npm run record`                        | Records real model answers from a running `npm run dev` into the test fixture. Costs neurons.                                                      |
-| `npm run smoke -- <url>`                | Runs the whole flow once against a running app with the real model: plan, edit, start cooking, Done, Need more time. Costs neurons. Saves nothing. |
-| `npm run prompt-history -- <log.jsonl>` | Writes `docs/prompt-history.md` from a Claude Code session log.                                                                                    |
+| Command                                 | What it does                                                                                                                                               |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run init`                          | Installs packages and the test browser, writes the worker types, checks the Cloudflare login, and says what is missing.                                    |
+| `npm run dev`                           | Runs the app locally against real Workers AI. Needs a login.                                                                                               |
+| `npm run dev:recorded`                  | Runs the app locally with saved model answers. Needs no account.                                                                                           |
+| `npm run check`                         | Type check, lint and format check, and every test. Run it before each commit.                                                                              |
+| `npm run test:unit`                     | Unit tests and React component tests. Add a path to run one file.                                                                                          |
+| `npm run test:workers`                  | Tests of the chat object, run inside the Workers runtime.                                                                                                  |
+| `npm run test:e2e`                      | Playwright tests of the whole app in a browser.                                                                                                            |
+| `npm run format`                        | Fixes formatting and lint problems that can be fixed.                                                                                                      |
+| `npm run deploy`                        | Builds and deploys.                                                                                                                                        |
+| `npm run tour`                          | Opens `docs/tour.html`, a one page explanation of the repo.                                                                                                |
+| `npm run record`                        | Records real model answers from a running `npm run dev` into the test fixture. Costs neurons.                                                              |
+| `npm run smoke -- <url>`                | Runs the whole flow once against a running app with the real model: plan, edit, start cooking by chat, Done, Need more time. Costs neurons. Saves nothing. |
+| `npm run prompt-history -- <log.jsonl>` | Writes `docs/prompt-history.md` from a Claude Code session log.                                                                                            |
 
 No test calls the real model. Tests use a replay model that reads `src/server/fixtures/recorded.json`.
 
@@ -93,6 +93,8 @@ It was designed and built with Claude Code. `npm run prompt-history` turns the s
 - The scheduling engine in `src/shared/engine.ts` was copied from another experiment. It has bugs and more code than is used here.
 - The kitchen always has the same four areas: oven, hob, counter and fridge.
 - A meal that runs past midnight is not handled.
+- Something that cooks right up to serving is drawn from when it goes in until the course time. If the model starts it too early, the bar is longer than the recipe says and nothing warns about it. The sample plan's roast potatoes show this.
+- Two hands-on steps can overlap. The tools do not tell the model about it.
 
 ## Not built
 

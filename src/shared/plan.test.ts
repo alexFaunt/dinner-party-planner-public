@@ -66,6 +66,13 @@ describe('isBoundaryStep', () => {
     expect(isBoundaryStep(plan, 'chicken-in')).toBe(true)
   })
 
+  it('is true for a step that ends cooking', () => {
+    const [chickenIn, serve] = plan.steps
+    if (!chickenIn?.then || !serve) throw new Error('The test plan is missing a step.')
+    const ending = { ...plan, steps: [{ ...chickenIn, then: { ...chickenIn.then, until: 'serve-main' } }, serve] }
+    expect(isBoundaryStep(ending, 'serve-main')).toBe(true)
+  })
+
   it('is false for a step with nothing running after it', () => {
     expect(isBoundaryStep(plan, 'serve-main')).toBe(false)
   })

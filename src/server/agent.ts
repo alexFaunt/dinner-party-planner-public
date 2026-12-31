@@ -9,7 +9,7 @@ import { pickModel } from './model'
 import { OPENING_MESSAGE, SYSTEM_PROMPT } from './prompt'
 import { createTables, loadView, saveView } from './store'
 import { planTools } from './tools'
-import { LAST_ROUND_NOTE, repairToolInput, toolsForRound, wantsToStart } from './turnRules'
+import { LAST_ROUND_NOTE, pressTime, repairToolInput, toolsForRound, wantsToStart } from './turnRules'
 
 const requestBody = z.object({ now: z.number() })
 const savedOutput = z.object({ ok: z.literal(true) })
@@ -29,8 +29,6 @@ export class PlannerAgent extends AIChatAgent<Env, PlanView> {
 
   /** The browser clock time that came with the newest message or button press. */
   private clockNow: number | null = null
-
-  private turnFromPress = false
 
   async onStart(): Promise<void> {
     createTables(this.ctx.storage.sql)
@@ -57,14 +55,16 @@ export class PlannerAgent extends AIChatAgent<Env, PlanView> {
   }
 
   async onChatMessage(_onFinish: unknown, options?: { body?: unknown }): Promise<Response> {
-    // A turn started by a button already has its time. The body here would be from an older typed message.
+    const lastUser = this.messages.findLast((message) => message.role === 'user')
+    const lastText = lastUser ? textOf(lastUser) : ''
+    // A button press carries its own time. The body on that turn belongs to an older typed message.
     const body = requestBody.safeParse(options?.body)
-    if (body.success && !this.turnFromPress) this.clockNow = body.data.now
-    this.turnFromPress = false
+    const pressedAt = pressTime(lastText)
+    if (pressedAt !== null) this.clockNow = pressedAt
+    else if (body.success) this.clockNow = body.data.now
     const sql = this.ctx.storage.sql
     const system = () => `${SYSTEM_PROMPT}\n\n${summarisePlan(loadView(sql), this.clockNow)}`
-    const lastUser = this.messages.findLast((message) => message.role === 'user')
-    const askedToStart = wantsToStart(lastUser ? textOf(lastUser) : '')
+    const askedToStart = wantsToStart(lastText)
     const recent = this.messages.slice(-MAX_MODEL_MESSAGES)
     const result = streamText({
       model: pickModel(this.env),
@@ -128,7 +128,6 @@ export class PlannerAgent extends AIChatAgent<Env, PlanView> {
     const message = textMessage('user', `[${label}](step ${stepId}) ${words} ${formatClock(now)}`)
     const ask = needsModel({ kind, plannedEnd: timed.workEnd, at: now, isBoundary: isBoundaryStep(view.plan, stepId) })
     if (ask) {
-      this.turnFromPress = true
       await this.saveMessages((messages) => [...messages, message])
       return
     }

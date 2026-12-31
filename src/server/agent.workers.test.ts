@@ -1,6 +1,6 @@
 import { env, evictDurableObject, runInDurableObject } from 'cloudflare:test'
 import { getAgentByName } from 'agents'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { courseTimes, formatClock, timeSteps } from '../shared/plan'
 import { SAMPLE_ANSWER, SAMPLE_EDIT, SAMPLE_START } from '../shared/sample'
 import type { PlannerAgent } from './agent'
@@ -92,6 +92,20 @@ describe('building the plan by chat', () => {
     expect(await again.transcript()).toEqual(transcriptBefore)
     expect(again.view()).toEqual(viewBefore)
     again.close()
+  })
+})
+
+describe('logging', () => {
+  it('logs one line for each model round', async () => {
+    const log = vi.spyOn(console, 'log')
+    const chat = await openTestChat('logging')
+    await chat.say('What wine goes with chicken?', NINE)
+    const rounds = log.mock.calls.map((call) => String(call[0])).filter((line) => line.startsWith('{"event":"model_round"'))
+    log.mockRestore()
+    expect(rounds.map((line) => JSON.parse(line))).toEqual([
+      { event: 'model_round', finish: 'stop', calls: [], results: [], neurons: null, usage: expect.any(Object) },
+    ])
+    chat.close()
   })
 })
 

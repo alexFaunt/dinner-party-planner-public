@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { repairToolInput, toolsForRound, wantsToStart } from './turnRules'
+import { pressTime, repairToolInput, toolsForRound, wantsToStart } from './turnRules'
 
 describe('wantsToStart', () => {
   it('is true when the cook says they are starting to cook', () => {
@@ -13,6 +13,25 @@ describe('wantsToStart', () => {
 
   it('is false for a message that only talks about cooking times', () => {
     expect(wantsToStart('Cook the chicken for 20 more minutes')).toBe(false)
+  })
+
+  it('is false when "start" is about a step or the guests', () => {
+    expect(wantsToStart('Start the potatoes 10 minutes earlier')).toBe(false)
+    expect(wantsToStart('Guests start arriving at 12:30')).toBe(false)
+  })
+})
+
+describe('pressTime', () => {
+  it('reads the time from a Done press', () => {
+    expect(pressTime('[Rub chicken](step roast-chicken-rub) done at 11:32')).toBe(11 * 60 + 32)
+  })
+
+  it('reads the time from a Need more time press', () => {
+    expect(pressTime('[Roasting](step chicken-in) needs more time at 13:05')).toBe(13 * 60 + 5)
+  })
+
+  it('is null for a typed message', () => {
+    expect(pressTime('Move the soup to 13:05')).toBe(null)
   })
 })
 

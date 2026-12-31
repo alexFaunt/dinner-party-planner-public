@@ -104,7 +104,10 @@ const presses = {
 script = presses
 save()
 
-await chat.call('startCooking', [presses.startAt])
+// Starting is typed, so the model's own start is recorded. The Start cooking button calls no model.
+await chat.say(SAMPLE_START, presses.startAt)
+await keep('start')
+if (chat.view()?.cookingStartedAt !== presses.startAt) throw new Error('The model did not start cooking when asked in chat.')
 await chat.call('pressDone', [presses.onTime.id, presses.onTime.at])
 await chat.call('pressDone', [presses.late.id, presses.late.at])
 await keep('done late')
@@ -114,15 +117,6 @@ await keep('more time')
 
 save()
 
-// A second chat, so the typed way of starting is recorded before the button has been used.
-const typedStart = await openChat(base)
-await typedStart.say(SAMPLE_ANSWER, clock('09:00'))
-await typedStart.say(SAMPLE_START, clock('10:50'))
-const startTurn = await typedStart.messages()
-const startReply = startTurn.at(-1)
-if (startReply) replies[key(SAMPLE_START)] = { source: SOURCE, rounds: roundsOf(startReply) }
-typedStart.close()
-save()
 chat.close()
 console.log(`script: ${JSON.stringify(presses)}`)
 if (!scriptOnly) {

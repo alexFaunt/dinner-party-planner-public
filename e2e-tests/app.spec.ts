@@ -69,6 +69,8 @@ test('the plan appears as a chart and the chat moves to the left', async ({ page
   await page.getByRole('button', { name: 'Send' }).click()
   for (const lane of ['Oven', 'Hob', 'Counter', 'Fridge']) await expect(page.getByRole('region', { name: lane })).toBeVisible()
   await expect(page.getByText('Guests arrive 12:30')).toBeVisible()
+  // The saved reply ends with a tool call written as text, which the chat must not show.
+  await expect(lastMessage(page)).toHaveText('Updated the plan.')
   const chatBox = await chat.boundingBox()
   const ovenBox = await page.getByRole('region', { name: 'Oven' }).boundingBox()
   expect((chatBox?.width ?? 0) < widthAlone).toBe(true)
