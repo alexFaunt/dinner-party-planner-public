@@ -77,7 +77,7 @@ The first model call makes an AI Gateway called `default` in your account. Model
 - `docs/design.html` is the design, with the architecture diagram, the options that were turned down and what changed during the build.
 - The model never writes the whole plan. It gives each step a length and the number of minutes before its course. Code works out the clock times.
 - The model can only change the plan through seven small tools. Each call is checked before it is saved.
-- It was designed and built with Claude Code. `npm run prompt-history` turns the session log into `docs/prompt-history.md`: only what the user typed and what the assistant replied.
+- It was designed and built with Claude Code. `docs/prompt-history.md` is the record: only what the user typed and what the assistant replied. `npm run prompt-history` makes it from the session log.
 
 ```
 src/shared   plan types, scheduling engine, the rule for button presses, sample recipes

@@ -92,7 +92,7 @@
     <table>
       <thead><tr><th>The design said</th><th>What was built</th><th>Why</th></tr></thead>
       <tbody>
-        <tr><td>The account stays on Workers Free, so spend cannot go above zero.</td><td>Workers Paid for one day, with a $1 a day spend cap on the AI Gateway. The demo and the cap were then taken down.</td><td>The free daily allowance ran out before the real model test. The cap can overshoot slightly and lets calls through if the gateway cannot read the spend.</td></tr>
+        <tr><td>The account stays on Workers Free, so spend cannot go above zero.</td><td>Workers Paid for one day, with a $1 a day spend cap on the AI Gateway. The demo was then taken down.</td><td>The free daily allowance ran out before the real model test. The cap can overshoot slightly and lets calls through if the gateway cannot read the spend.</td></tr>
         <tr><td>Every tool result reports hands-on steps that overlap.</td><td>Only <code>add_steps</code> reports them, as busy times the model is told not to fix. The tools close for the rest of the turn in which cooking starts, and a button press cannot rebuild the plan.</td><td>With the real model, Llama 3.3 used every round moving steps about and rebuilt the plan after starting.</td></tr>
         <tr><td>Wrangler and a <code>wrangler.jsonc</code> file for local dev and deploy.</td><td>The <code>cf</code> CLI and a <code>cloudflare.config.ts</code> file.</td><td>The current <code>@cloudflare/vite-plugin</code> no longer reads <code>wrangler.jsonc</code>.</td></tr>
         <tr><td>Llama 3.3 or Gemma 4, picked after one real run each.</td><td>Llama 3.3.</td><td>On the same recipes Llama built a plan through the tools. Gemma 4 used its whole output limit and made no tool call.</td></tr>
@@ -101,7 +101,6 @@
         <tr><td>Each tool call is checked with zod and rejected if wrong.</td><td>Checks are forgiving. Lists and numbers sent as text are repaired, missing optional fields are filled in, and unknown links are dropped with a note. Fixed rules also choose which tools are offered in each round.</td><td>Llama 3.3 made these mistakes in most runs. A rejected call made it send the whole plan again, which used up the free allowance.</td></tr>
         <tr><td>The Workers AI binding is always present.</td><td>The binding is left out when the replay model is used.</td><td>The binding needs a Cloudflare login even in local dev. Without it, tests and the replay mode need no account.</td></tr>
         <tr><td>My estimate: a plan from three recipes costs about 1,500 neurons, and each later turn 140 to 400.</td><td>Measured: 879 neurons for the five dish sample plan, and 90 to 140 for each short model round.</td><td>The estimate was made before any real call.</td></tr>
-        <tr><td>The prompt history is committed in <code>/docs</code>.</td><td><code>npm run prompt-history</code> writes it, and git ignores it.</td><td>You check it for private details before it is made public.</td></tr>
         <tr><td>All saved model answers are recorded from the real model.</td><td>Each saved turn says where it came from. Some are real recordings and some are written by hand.</td><td>The free daily allowance ran out during recording.</td></tr>
       </tbody>
     </table>
@@ -260,7 +259,7 @@
 <section class="col">
   <h2>Cost guard</h2>
   <ul>
-    <li>The account started on Workers Free, where the hard ceiling is zero spend: past 10,000 neurons a day, model calls fail until midnight UTC. It moved to Workers Paid for one day to finish testing, with a $1 a day spend cap on the AI Gateway. The demo and the cap were then taken down.</li>
+    <li>The account started on Workers Free, where the hard ceiling is zero spend: past 10,000 neurons a day, model calls fail until midnight UTC. It moved to Workers Paid for one day to finish testing, with a $1 a day spend cap on the AI Gateway. The demo was then taken down.</li>
     <li>Each turn is capped at a fixed number of tool rounds, so a confused model cannot loop.</li>
     <li>No rate limiting and no per-chat cap. Both are in the README's "Skipped for the prototype" table.</li>
     <li>My estimate, to be measured in the first build task: building a plan from three recipes costs about 1,500 neurons on Llama 3.3, and each later chat turn 140 to 400.</li>

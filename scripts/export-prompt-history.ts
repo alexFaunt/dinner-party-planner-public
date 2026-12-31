@@ -76,10 +76,16 @@ export function readTurns(lines: string[]): Turn[] {
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g
 const HOME_PATH = /\/(?:Users|home)\/[A-Za-z0-9._-]+/g
 const ACCOUNT_ID = /\b[0-9a-f]{32}\b/g
+// The part before workers.dev is the same for every app in an account, so it is hidden.
+const WORKERS_SUBDOMAIN = /[A-Za-z0-9-]+(?=\.workers\.dev)/g
 
-/** Hides private details: home folders, email addresses and Cloudflare account ids. */
+/** Hides private details: home folders, email addresses, account ids and workers.dev subdomains. */
 export function redact(text: string): string {
-  return text.replace(HOME_PATH, '~').replace(EMAIL, '[email removed]').replace(ACCOUNT_ID, '[id removed]')
+  return text
+    .replace(HOME_PATH, '~')
+    .replace(EMAIL, '[email removed]')
+    .replace(ACCOUNT_ID, '[id removed]')
+    .replace(WORKERS_SUBDOMAIN, '[subdomain removed]')
 }
 
 export function toMarkdown(turns: Turn[]): string {
@@ -87,7 +93,7 @@ export function toMarkdown(turns: Turn[]): string {
     '# Prompt history',
     '',
     'How this repo was made: what the user typed and what the assistant replied, in order.',
-    'Tool calls, tool output, thinking and system notes are left out. Home folders, email addresses and account ids are hidden.',
+    'Tool calls, tool output, thinking and system notes are left out. Home folders, email addresses, account ids and workers.dev subdomains are hidden.',
   ]
   const body = turns.map(
     (turn) => `---\n\n**${turn.who}**${turn.at ? ` · ${turn.at.slice(0, 16).replace('T', ' ')} UTC` : ''}\n\n${redact(turn.text)}`,

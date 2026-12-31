@@ -27,7 +27,7 @@ Change the version when a rule is added, removed or reworded. Keep the ids of ol
 These are true and are not findings.
 
 - "The code tour" named in `docs/design.html` is a private page outside this repo. `docs/tour.html` is the short repo tour.
-- `docs/prompt-history.md` is ignored by git on purpose, until its owner has read it.
+- `docs/prompt-history.md` is a record of the session that built the repo, made by a script. It is not checked against these rules.
 - The chart drawn on the landing page is a made-up example meal. It is not the plan built from the sample recipes.
 - `createAI` from the `agents` package sends every call through the AI Gateway named `default`, with no setting in this repo.
 - The notice "For demonstration purposes only, not to be deployed." is fixed wording chosen by the owner. It means not for real users. The deploy command is for trying the demo on your own account.

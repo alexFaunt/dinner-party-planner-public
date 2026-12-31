@@ -63,6 +63,12 @@ describe('redact', () => {
     expect(redact('Mail sam.smith+test@example.co.uk today')).toBe('Mail [email removed] today')
   })
 
+  it('hides the account part of a workers.dev address', () => {
+    expect(redact('See https://my-app.sam-smith.workers.dev/c/1 and sam-smith.workers.dev')).toBe(
+      'See https://my-app.[subdomain removed].workers.dev/c/1 and [subdomain removed].workers.dev',
+    )
+  })
+
   it('hides a Cloudflare account id but leaves a git commit id alone', () => {
     const accountId = '0123456789abcdef0123456789abcdef'
     const commitId = '68dae37c1ea4ec3a4b3beb0c070bc5ff00112233'
