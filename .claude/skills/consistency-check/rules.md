@@ -1,6 +1,6 @@
 # Consistency rules
 
-Version: 1.2
+Version: 1.3
 
 Change the version when a rule is added, removed or reworded. Keep the ids of old rules.
 
@@ -30,3 +30,4 @@ These are true and are not findings.
 - `docs/prompt-history.md` is ignored by git on purpose, until its owner has read it.
 - The chart drawn on the landing page is a made-up example meal. It is not the plan built from the sample recipes.
 - `createAI` from the `agents` package sends every call through the AI Gateway named `default`, with no setting in this repo.
+- The notice "For demonstration purposes only, not to be deployed." is fixed wording chosen by the owner. It means not for real users. The deploy command is for trying the demo on your own account.

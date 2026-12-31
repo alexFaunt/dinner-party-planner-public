@@ -102,6 +102,7 @@ test('the step under the now line opens by itself once cooking has started', asy
   await send(page, SAMPLE_EDIT)
   await startCooking(page)
   await setClock(page, script.onTime.at - 5)
+  await expect(page.getByRole('note', { name: 'Now' })).toHaveText(formatClock(script.onTime.at - 5))
   await expect(page.getByRole('region', { name: `${script.onTime.label} details` })).toBeVisible()
 })
 

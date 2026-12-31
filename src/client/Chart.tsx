@@ -168,7 +168,13 @@ export function Chart({ view, now, onStart, onDone, onMoreTime }: Props) {
               </div>
             ))}
             {model.nowX !== null && (
-              <div className="nowline" style={{ left: model.nowX }} ref={startedAt === null ? undefined : centreOnMount}>
+              <div
+                className="nowline"
+                role="note"
+                aria-label="Now"
+                style={{ left: model.nowX }}
+                ref={startedAt === null ? undefined : centreOnMount}
+              >
                 <span>{formatClock(now)}</span>
               </div>
             )}
